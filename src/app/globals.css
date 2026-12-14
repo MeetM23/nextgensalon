@@ -131,6 +131,104 @@
   /* Transitions */
   --ease-state-change: ease-out;
   --ease-surface-enter: cubic-bezier(0.2, 0, 0, 1);
+
+  /* Prototype Theme Tokens (/prototype) */
+  --color-proto-mulberry-wine: #5F2C2E;
+  --color-proto-on-mulberry-wine: #FEE6D4;
+  --color-proto-champagne-blush: #FEE6D4;
+  --color-proto-on-champagne-blush: #5F2C2E;
+  --color-proto-rose-gold: #ECB39B;
+  --color-proto-on-rose-gold: #5F2C2E;
+  --color-proto-primary-container: #6D3739;
+  --color-proto-on-primary-container: #FFEDEC;
+  --color-proto-surface: #FFFBFF;
+  --color-proto-surface-warm: #FFEEE1;
+  --color-proto-on-surface: #370D10;
+  --color-proto-on-surface-variant: #6D3739;
+  --color-proto-outline-variant: #D9C2B1;
+
+  --font-proto-display: var(--font-belgiano), serif;
+  --font-proto-headline: var(--font-belgiano), serif;
+  --font-proto-eyebrow: var(--font-josefin-sans), sans-serif;
+  --font-proto-body: var(--font-lato), sans-serif;
+  --font-proto-label: var(--font-lato), sans-serif;
+
+  --text-proto-display-lg: 56px;
+  --text-proto-display-lg--line-height: 64px;
+  --text-proto-display-lg--letter-spacing: -0.5px;
+  --text-proto-display-lg--font-weight: 400;
+
+  --text-proto-display-lg-mobile: 32px;
+  --text-proto-display-lg-mobile--line-height: 38px;
+  --text-proto-display-lg-mobile--letter-spacing: -0.25px;
+  --text-proto-display-lg-mobile--font-weight: 400;
+
+  --text-proto-headline-lg: 40px;
+  --text-proto-headline-lg--line-height: 48px;
+  --text-proto-headline-lg--letter-spacing: -0.25px;
+  --text-proto-headline-lg--font-weight: 400;
+
+  --text-proto-headline-lg-mobile: 28px;
+  --text-proto-headline-lg-mobile--line-height: 34px;
+  --text-proto-headline-lg-mobile--letter-spacing: 0px;
+  --text-proto-headline-lg-mobile--font-weight: 400;
+
+  --text-proto-headline-md: 28px;
+  --text-proto-headline-md--line-height: 36px;
+  --text-proto-headline-md--letter-spacing: 0px;
+  --text-proto-headline-md--font-weight: 400;
+
+  --text-proto-headline-sm: 22px;
+  --text-proto-headline-sm--line-height: 30px;
+  --text-proto-headline-sm--letter-spacing: 0px;
+  --text-proto-headline-sm--font-weight: 400;
+
+  --text-proto-eyebrow: 12px;
+  --text-proto-eyebrow--line-height: 16px;
+  --text-proto-eyebrow--letter-spacing: 3.6px;
+  --text-proto-eyebrow--font-weight: 400;
+
+  --text-proto-body-lg: 16px;
+  --text-proto-body-lg--line-height: 27px;
+  --text-proto-body-lg--letter-spacing: 0.15px;
+  --text-proto-body-lg--font-weight: 300;
+
+  --text-proto-body-md: 15px;
+  --text-proto-body-md--line-height: 24px;
+  --text-proto-body-md--letter-spacing: 0.15px;
+  --text-proto-body-md--font-weight: 400;
+
+  --text-proto-body-sm: 13px;
+  --text-proto-body-sm--line-height: 20px;
+  --text-proto-body-sm--letter-spacing: 0.15px;
+  --text-proto-body-sm--font-weight: 400;
+
+  --text-proto-label-lg: 13px;
+  --text-proto-label-lg--line-height: 18px;
+  --text-proto-label-lg--letter-spacing: 2.4px;
+  --text-proto-label-lg--font-weight: 700;
+
+  --text-proto-label-md: 11px;
+  --text-proto-label-md--line-height: 16px;
+  --text-proto-label-md--letter-spacing: 2.2px;
+  --text-proto-label-md--font-weight: 600;
+
+  --text-proto-label-sm: 11px;
+  --text-proto-label-sm--line-height: 16px;
+  --text-proto-label-sm--letter-spacing: 0.4px;
+  --text-proto-label-sm--font-weight: 400;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+.proto-font-scope {
+  --font-proto-display: var(--font-belgiano), serif;
+  --font-proto-headline: var(--font-belgiano), serif;
+  --font-proto-eyebrow: var(--font-josefin-sans), sans-serif;
+  --font-proto-body: var(--font-lato), sans-serif;
+  --font-proto-label: var(--font-lato), sans-serif;
 }
 
 @utility duration-state-change {
