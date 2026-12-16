@@ -1,45 +1,45 @@
 import type { Metadata } from "next";
-import { Playfair, Poppins, Source_Code_Pro } from "next/font/google";
+import { Josefin_Sans } from "next/font/google";
+import localFont from "next/font/local";
 import "./globals.css";
 
-const playfair = Playfair({
-  variable: "--font-playfair",
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
-  style: ["normal", "italic"],
+// Brand typefaces (Brand Guidelines p.10–12)
+const belgiano = localFont({
+  src: "../fonts/belgiano/belgiano-serif-2.ttf",
+  weight: "400",
+  style: "normal",
+  variable: "--font-belgiano",
 });
 
-const poppins = Poppins({
-  variable: "--font-poppins",
+const josefinSans = Josefin_Sans({
   subsets: ["latin"],
-  weight: ["300", "400", "500", "600"],
+  weight: ["300", "400", "600"],
+  variable: "--font-josefin-sans",
 });
 
-const sourceCodePro = Source_Code_Pro({
-  variable: "--font-source-code-pro",
-  subsets: ["latin"],
-  weight: ["400", "500"],
+const lato = localFont({
+  src: [
+    { path: "../fonts/lato/Lato/Lato-Light.ttf", weight: "300", style: "normal" },
+    { path: "../fonts/lato/Lato/Lato-Regular.ttf", weight: "400", style: "normal" },
+    { path: "../fonts/lato/Lato/Lato-Italic.ttf", weight: "400", style: "italic" },
+    { path: "../fonts/lato/Lato/Lato-Bold.ttf", weight: "700", style: "normal" },
+  ],
+  variable: "--font-lato",
 });
 
 export const metadata: Metadata = {
-  title: "NextGen Salon — Editorial Launch | Bodakdev, Ahmedabad",
+  title: "NextGen Salon — Luxury Hair & Beauty Studio | Bodakdev, Ahmedabad",
   description:
-    "Precision hair styling, clinical skin care, bridal makeup, and bespoke nail art—opening soon in Bodakdev, Ahmedabad.",
+    "Refined, warm and quietly confident. Expert hair, skin, makeup and nail artistry in Bodakdev, Ahmedabad.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
-      className={`${playfair.variable} ${poppins.variable} ${sourceCodePro.variable}`}
+      className={`${belgiano.variable} ${josefinSans.variable} ${lato.variable}`}
     >
-      <head>
-        <link
-          href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block"
-          rel="stylesheet"
-        />
-      </head>
-      <body className="bg-light-surface text-light-on-surface font-body antialiased selection:bg-light-primary selection:text-light-on-primary">
+      <body className="bg-brand-surface text-brand-on-surface font-brand-body antialiased selection:bg-brand-champagne-blush selection:text-brand-mulberry-wine">
         {children}
       </body>
     </html>
