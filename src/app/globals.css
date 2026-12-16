@@ -9,9 +9,10 @@
  */
 @theme {
   /* Core palette */
-  --color-brand-mulberry-wine: #5f2c2e; /* Primary · backgrounds, text */
+  --color-brand-mulberry-wine: #5f2c2e; /* Accent · headings, buttons, key marks (10%) */
   --color-brand-rose-gold: #ecb39b; /* Accent · lines, logo, highlights */
-  --color-brand-champagne-blush: #fee6d4; /* Secondary · light surfaces */
+  --color-brand-champagne-blush: #fee6d4; /* Secondary · feature surfaces (30%) */
+  --color-brand-ivory: #fdf8f4; /* Base · warm alternate surface (60% with white) */
 
   /* Tints of Mulberry Wine (100 · 80 · 60 · 40 · 20) */
   --color-brand-wine-80: #7f5658;
