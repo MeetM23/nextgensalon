@@ -34,9 +34,9 @@ const CHARACTERS: Character[] = [
     index: "01",
     title: "Hair Artistry",
     copy: "Precision cuts, dimensional colour and glossy blow-dries, shaped around you.",
-    src: "/images/hero/hair.png",
-    alt: "Guest with soft, glossy brunette waves",
-    w: 826,
+    src: "/images/models/hair-v2.png",
+    alt: "Model with long, glossy dark waves",
+    w: 829,
     h: 1100,
   },
   {
@@ -45,9 +45,9 @@ const CHARACTERS: Character[] = [
     index: "02",
     title: "Skin & Nails",
     copy: "Botanical facials for a rested glow, finished with immaculate nail artistry.",
-    src: "/images/hero/skin.png",
-    alt: "Guest with luminous skin and blush-pink manicured nails",
-    w: 1108,
+    src: "/images/models/skin-v2.png",
+    alt: "Model with dewy, luminous skin and a blush-pink manicure",
+    w: 773,
     h: 1100,
   },
   {
@@ -56,9 +56,9 @@ const CHARACTERS: Character[] = [
     index: "03",
     title: "Bridal & Occasion",
     copy: "Skin-true HD makeup and sculptural updos that last from vows to the last dance.",
-    src: "/images/hero/bridal.png",
-    alt: "Bride with soft luminous makeup and a sculpted updo",
-    w: 831,
+    src: "/images/models/bridal-v2.png",
+    alt: "Bride with HD makeup, a sculpted chignon and gold jhumkas",
+    w: 746,
     h: 1100,
   },
   {
@@ -67,9 +67,9 @@ const CHARACTERS: Character[] = [
     index: "04",
     title: "Grooming for Men",
     copy: "Tailored cuts, beard sculpting and hot-towel rituals, unhurried and precise.",
-    src: "/images/hero/men.png",
-    alt: "Smiling male guest with a sharp, tailored cut",
-    w: 963,
+    src: "/images/models/men-v2.png",
+    alt: "Male model with a textured quiff, taper fade and sculpted beard",
+    w: 828,
     h: 1100,
   },
 ];
@@ -94,9 +94,9 @@ type Pose = { x: number; y: number; s: number; o: number; z: number };
 function poseAt(anchor: number, i: number, mobile: boolean): Pose {
   if (anchor === 0) {
     const spread = mobile ? [-27, -9, 11, 31] : [-27, -9, 9, 27];
-    const scale = mobile ? [0.36, 0.42, 0.42, 0.36] : [0.54, 0.6, 0.6, 0.54];
+    const scale = mobile ? [0.36, 0.42, 0.42, 0.36] : [0.46, 0.5, 0.5, 0.46];
     /* lift the busts so faces clear the tagline below */
-    const lift = mobile ? [-27, -30, -30, -27] : [-17, -20, -20, -17];
+    const lift = mobile ? [-27, -30, -30, -27] : [-12, -14, -14, -12];
     /* on narrow screens stack left→right so every face stays visible */
     return { x: spread[i], y: lift[i], s: scale[i], o: 1, z: mobile ? i + 1 : i === 1 || i === 2 ? 3 : 2 };
   }

@@ -115,7 +115,7 @@ const ARTISTS = [
     role: "Creative Director",
     specialty: "Precision cuts & dimensional colour",
     note: "Architectural cuts, balayage and colour correction.",
-    image: "/images/proto-stylist.jpg",
+    image: "/images/artist-ananya.jpg",
     position: "object-top",
     service: "Haircuts & Styling" as ServiceOption,
   },
@@ -125,7 +125,7 @@ const ARTISTS = [
     role: "Senior Style Director",
     specialty: "Men's grooming & texture",
     note: "Tailored men's cuts, beard sculpting and scalp rituals.",
-    image: "/images/v2-stylist-male.jpg",
+    image: "/images/artist-rohan.jpg",
     position: "object-center",
     service: "Haircuts & Styling" as ServiceOption,
   },
@@ -135,7 +135,7 @@ const ARTISTS = [
     role: "Bridal & Beauty Artist",
     specialty: "HD makeup & skin prep",
     note: "Bridal trials, skin-true HD makeup and sculptural updos.",
-    image: "/images/v2-stylist-female.jpg",
+    image: "/images/artist-meera.jpg",
     position: "object-center",
     service: "Bridal & Occasion Makeup" as ServiceOption,
   },
@@ -150,7 +150,7 @@ const REVIEWS = [
     tag: "Women · Balayage",
     treatment: "Hand-painted Dimensional Balayage",
     treatmentId: "w-balayage",
-    image: "/images/proto-hair.jpg",
+    image: "/images/look-hair.jpg",
   },
   {
     quote:
@@ -159,7 +159,7 @@ const REVIEWS = [
     tag: "Women · Bridal",
     treatment: "Bridal Makeup & Hair Suite",
     treatmentId: "w-bridal",
-    image: "/images/proto-makeup.jpg",
+    image: "/images/look-bridal.jpg",
   },
   {
     quote:
@@ -168,15 +168,15 @@ const REVIEWS = [
     tag: "Women · Skin",
     treatment: "Botanical Hydra-Glow Facial",
     treatmentId: "w-facial",
-    image: "/images/hero-portrait.jpg",
+    image: "/images/photo-skin.jpg",
   },
 ];
 
 /* Lookbook — every look can be enquired about on WhatsApp */
 const LOOKBOOK = [
-  { src: "/images/proto-hair.jpg", tag: "Women · Cut & Styling", title: "Soft Cashmere Waves" },
-  { src: "/images/v2-about.jpg", tag: "Women · Colour", title: "Caramel Dimensional Balayage" },
-  { src: "/images/proto-makeup.jpg", tag: "Women · Bridal", title: "Pearl Bridal Glow" },
+  { src: "/images/look-hair.jpg", tag: "Women · Cut & Styling", title: "Soft Cashmere Waves" },
+  { src: "/images/photo-hair.jpg", tag: "Women · Gloss & Tone", title: "High-Gloss Long Layers" },
+  { src: "/images/look-bridal.jpg", tag: "Women · Bridal", title: "Pearl Bridal Glow" },
   { src: "/images/proto-nails.jpg", tag: "Women · Nail Art", title: "Blush Gel Finish" },
 ];
 
@@ -466,7 +466,7 @@ export default function SalonLanding({ page = "home" }: { page?: "home" | "servi
           <div className={`${CONTAINER} grid grid-cols-1 lg:grid-cols-12 gap-16 lg:gap-12 items-center`}>
             <div className="lg:col-span-6 relative pb-12 sm:pb-16">
               <div className="reveal relative w-[84%] aspect-[4/3] overflow-hidden">
-                <Image src="/images/v2-about.jpg" alt="Stylist shaping soft waves at NextGen Salon" fill sizes="(max-width: 1024px) 82vw, 42vw" className="object-cover object-[35%_center]" />
+                <Image src="/images/photo-hair.jpg" alt="Model with long, glossy waves styled at NextGen Salon" fill sizes="(max-width: 1024px) 82vw, 42vw" className="object-cover object-[35%_center]" />
               </div>
               <div className="reveal absolute right-0 bottom-0 w-[40%] aspect-square overflow-hidden border-[10px] border-brand-surface">
                 <Image src="/images/proto-studio.jpg" alt="The NextGen studio floor" fill sizes="(max-width: 1024px) 46vw, 24vw" className="object-cover" />
@@ -491,7 +491,7 @@ export default function SalonLanding({ page = "home" }: { page?: "home" | "servi
               </p>
               <div className="reveal flex items-center gap-5 pt-4">
                 <div className="relative w-14 h-14 rounded-full overflow-hidden shrink-0">
-                  <Image src="/images/proto-stylist.jpg" alt="" fill sizes="56px" className="object-cover object-top" />
+                  <Image src="/images/artist-ananya.jpg" alt="" fill sizes="56px" className="object-cover object-top" />
                 </div>
                 <div className="flex flex-col gap-1.5">
                   <span className="font-brand-headline text-[22px] leading-none text-brand-mulberry-wine">Ananya Desai</span>
@@ -570,7 +570,7 @@ export default function SalonLanding({ page = "home" }: { page?: "home" | "servi
         {/* ================= TESTIMONIALS ================= */}
         <section id="reviews" className="scroll-mt-[68px] bg-brand-surface py-12 md:py-14">
           <div className={CONTAINER}>
-            <div className="reveal flex items-end justify-between gap-6">
+            <div className="reveal flex flex-wrap items-end justify-between gap-6">
               <div className="flex flex-col gap-4">
                 <Eyebrow>Guest Transformations</Eyebrow>
                 <h2 className={`${DISPLAY} text-[32px] sm:text-[40px] text-brand-mulberry-wine`}>Real voices from our chairs.</h2>

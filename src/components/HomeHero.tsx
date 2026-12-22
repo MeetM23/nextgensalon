@@ -20,36 +20,40 @@ const GUESTS = [
     index: "01",
     title: "Hair Artistry",
     copy: "Precision cuts, dimensional colour and glossy blow-dries, shaped around you.",
-    src: "/images/hero/hair.png",
-    alt: "Guest with soft, glossy brunette waves",
-    ar: 826 / 1100,
+    src: "/images/models/hair-v2.png",
+    alt: "Model with long, glossy dark waves",
+    ar: 829 / 1100,
+    tint: ["#fdeee3", "#f6d9c7"],
   },
   {
     key: "skin",
     index: "02",
     title: "Skin & Nails",
     copy: "Botanical facials for a rested glow, finished with immaculate nail artistry.",
-    src: "/images/hero/skin.png",
-    alt: "Guest with luminous skin and blush-pink manicured nails",
-    ar: 1108 / 1100,
+    src: "/images/models/skin-v2.png",
+    alt: "Model with dewy, luminous skin and a blush-pink manicure",
+    ar: 773 / 1100,
+    tint: ["#fef4ec", "#f9e2d3"],
   },
   {
     key: "bridal",
     index: "03",
     title: "Bridal & Occasion",
     copy: "Skin-true HD makeup and sculptural updos that last from vows to the last dance.",
-    src: "/images/hero/bridal.png",
-    alt: "Bride with soft luminous makeup and a sculpted updo",
-    ar: 831 / 1100,
+    src: "/images/models/bridal-v2.png",
+    alt: "Bride with HD makeup, a sculpted chignon and gold jhumkas",
+    ar: 746 / 1100,
+    tint: ["#fbe9e4", "#f0cfc6"],
   },
   {
     key: "men",
     index: "04",
     title: "Grooming for Men",
     copy: "Tailored cuts, beard sculpting and hot-towel rituals, unhurried and precise.",
-    src: "/images/hero/men.png",
-    alt: "Smiling male guest with a sharp, tailored cut",
-    ar: 963 / 1100,
+    src: "/images/models/men-v2.png",
+    alt: "Male model with a textured quiff, taper fade and sculpted beard",
+    ar: 828 / 1100,
+    tint: ["#f6efea", "#e8dad1"],
   },
 ];
 
@@ -68,6 +72,8 @@ function layout(W: number, H: number, band: number) {
   const a: Pose[] = [];
   const b: Pose[] = [];
   const text: Slot[] = [];
+  const arch: (Slot & { height: number })[] = [];
+  let sidePad = 24; // stage-1 page margin
   let za: number[]; // stage-0 stacking order
   let wordTop: number; // top of the word's line box
   let wordLeft: number;
@@ -96,20 +102,27 @@ function layout(W: number, H: number, band: number) {
     });
     za = [1, 2, 2, 1];
 
-    /* stage 1: four evenly spaced columns */
-    const gap = 40;
+    /* stage 1: an editorial arch gallery. Four tall arches, the 2nd and 4th dropped
+       a step lower, each guest standing inside hers; the copy left-aligned beneath */
+    const gap = 32;
     const cw = (W - 2 * padX - 3 * gap) / 4;
-    const headingH = 96;
-    const textH = 150;
-    const hb = Math.min(cw * 0.98, H - 68 - headingH - textH - 64);
-    const total1 = headingH + 20 + hb + textH;
+    const headingH = 104;
+    const textH = 168;
+    const stagger = Math.min(56, 0.06 * H);
+    const archPad = 0.14 * cw; // air above the head inside the arch
+    const hb = Math.max(160, Math.min(cw * 1.12, H - 68 - headingH - 28 - archPad - stagger - textH - 28));
+    const total1 = headingH + 28 + archPad + hb + stagger + textH;
     head = 68 + Math.max(12, (H - 68 - total1) / 2);
-    const by = head + headingH + 20 + hb;
+    const archTop = head + headingH + 28;
     GUESTS.forEach((_, k) => {
       const left = padX + k * (cw + gap);
+      const off = k % 2 ? stagger : 0;
+      const by = archTop + off + archPad + hb;
       b.push({ cx: left + cw / 2, by, h: hb });
-      text.push({ left, top: by + 4, width: cw });
+      arch.push({ left, top: archTop + off, width: cw, height: archPad + hb });
+      text.push({ left, top: by + 22, width: cw });
     });
+    sidePad = padX;
   } else {
     /* stage 0 (mobile first): one zig-zag row with depth. Hair and Bridal stand in
        front, Skin and Grooming a step higher behind them; the row bleeds to the edges.
@@ -126,25 +139,30 @@ function layout(W: number, H: number, band: number) {
     [0.16, 0.42, 0.62, 0.85].forEach((f, i) => a.push({ cx: f * W, by: i % 2 ? backBottom : frontBottom, h: P }));
     za = [3, 1, 3, 2];
 
-    /* stage 1: a 2×2 grid */
-    const padX = 24;
-    const gap = 16;
+    /* stage 1: a 2×2 arch gallery, the right column dropped a half step */
+    const padX = 20;
+    const gap = 14;
     const cw = (W - 2 * padX - gap) / 2;
-    const headingH = 64;
-    const textH = 56;
-    const hb = Math.max(100, Math.min(cw, (H - 68 - headingH - 2 * textH - 3 * gap - 24) / 2));
-    const total1 = headingH + gap + 2 * (hb + textH) + gap;
+    const headingH = 70;
+    const textH = 74;
+    const archPad = 0.12 * cw;
+    const stagger = Math.min(28, 0.03 * H);
+    const hb = Math.max(100, Math.min(cw * 1.08, (H - 68 - headingH - 16 - 2 * (archPad + textH) - gap - stagger - 16) / 2));
+    const total1 = headingH + 16 + 2 * (archPad + hb + textH) + gap + stagger;
     head = 68 + Math.max(8, (H - 68 - total1) / 2);
-    const row1 = head + headingH + gap + hb;
-    const row2 = row1 + textH + gap + hb;
+    const row1 = head + headingH + 16;
+    const row2 = row1 + archPad + hb + textH + gap;
     GUESTS.forEach((_, k) => {
       const left = padX + (k % 2) * (cw + gap);
-      const by = k < 2 ? row1 : row2;
+      const top = (k < 2 ? row1 : row2) + (k % 2 ? stagger : 0);
+      const by = top + archPad + hb;
       b.push({ cx: left + cw / 2, by, h: hb });
-      text.push({ left, top: by + 2, width: cw });
+      arch.push({ left, top, width: cw, height: archPad + hb });
+      text.push({ left, top: by + 10, width: cw });
     });
+    sidePad = padX;
   }
-  return { mobile, a, b, text, za, wordTop, wordLeft, wordSize, bandPadR, head };
+  return { mobile, a, b, text, arch, za, wordTop, wordLeft, wordSize, bandPadR, head, sidePad };
 }
 
 export default function HomeHero({ onBook }: { onBook: () => void }) {
@@ -315,10 +333,11 @@ export default function HomeHero({ onBook }: { onBook: () => void }) {
   return (
     <section ref={ref} data-hero aria-label="NextGen Salon — hair, skin, bridal and grooming" className="relative bg-white" style={{ height: "200svh" }}>
       <div className="sticky top-0 h-[100svh] overflow-hidden">
-        {/* Soft champagne glow */}
+        {/* Soft champagne glow (gives way to clean white once the arches arrive) */}
         <div
           className="absolute inset-0 pointer-events-none"
           style={{
+            opacity: 1 - 0.75 * sine(clamp((t - 0.3) / 0.6)),
             background:
               "radial-gradient(70% 55% at 50% 58%, rgba(254,230,212,0.9) 0%, rgba(254,230,212,0.35) 45%, rgba(255,255,255,0) 75%)",
           }}
@@ -360,15 +379,74 @@ export default function HomeHero({ onBook }: { onBook: () => void }) {
             )}
           </div>
 
-          {/* ---------- Stage-1 heading ---------- */}
+          {/* ---------- Stage-1 heading: editorial, left-aligned; intro + link on the right ---------- */}
           <div
-            className="absolute inset-x-0 flex flex-col items-center text-center px-6"
-            style={{ top: L.head, opacity: textIn, transform: `translateY(${(1 - textIn) * 24}px)` }}
+            className="absolute flex items-end justify-between gap-10"
+            style={{
+              top: L.head,
+              left: L.sidePad,
+              right: L.sidePad,
+              opacity: textIn,
+              transform: `translateY(${(1 - textIn) * 24}px)`,
+              pointerEvents: textIn > 0.6 ? "auto" : "none",
+            }}
             aria-hidden={textIn < 0.5}
           >
-            <span className="font-brand-eyebrow text-brand-eyebrow uppercase text-brand-on-surface-variant">Four crafts · One studio</span>
-            <h2 className="mt-3 font-brand-display text-brand-mulberry-wine text-[26px] lg:text-[40px] leading-[1.1]">Every craft, under one roof.</h2>
+            <div>
+              <span className="flex items-center gap-3 font-brand-eyebrow text-[10px] sm:text-brand-eyebrow max-sm:tracking-[0.2em] uppercase text-brand-on-surface-variant whitespace-nowrap">
+                <span className="block h-px w-8 bg-brand-rose-gold" aria-hidden="true" />
+                Four crafts · One studio
+              </span>
+              <h2 className="mt-2 lg:mt-3 font-brand-display text-brand-mulberry-wine text-[28px] lg:text-[44px] leading-[1.05] tracking-[-0.01em]">
+                Every craft, <em className="italic text-brand-wine-60">under one roof.</em>
+              </h2>
+            </div>
+            {!L.mobile && (
+              <div className="flex flex-col items-start gap-4 max-w-[340px] pb-1">
+                <p className="font-brand-body font-light text-[15px] leading-[1.65] text-brand-on-surface-variant">
+                  Four specialist teams, one unhurried studio &mdash; each visit is planned around you.
+                </p>
+                <a href="/services" className="group inline-flex items-center gap-3 font-brand-label text-brand-label-md uppercase text-brand-mulberry-wine">
+                  <span className="link-line pb-0.5">All services</span>
+                  <svg viewBox="0 0 24 24" className="w-4 h-4 transition-transform duration-500 group-hover:translate-x-1" fill="none" stroke="currentColor" strokeWidth="1.2" aria-hidden="true">
+                    <path d="M4 12h16M14 6l6 6-6 6" />
+                  </svg>
+                </a>
+              </div>
+            )}
           </div>
+
+          {/* ---------- Stage-1 arches: each guest's frame, rising in behind her ---------- */}
+          {GUESTS.map((g, i) => {
+            const s = L.arch[i];
+            const o = sine(clamp((t - 0.28 - i * 0.04) / 0.5));
+            const r = s.width / 2;
+            return (
+              <div
+                key={g.key}
+                aria-hidden="true"
+                className="absolute pointer-events-none will-change-transform"
+                style={{
+                  left: s.left,
+                  top: s.top,
+                  width: s.width,
+                  height: s.height,
+                  zIndex: 0,
+                  opacity: o,
+                  transform: `translateY(${(1 - o) * 40}px) scaleY(${0.92 + 0.08 * o})`,
+                  transformOrigin: "50% 100%",
+                  borderRadius: `${r}px ${r}px 0 0`,
+                  background: `linear-gradient(180deg, ${g.tint[0]} 0%, ${g.tint[1]} 100%)`,
+                }}
+              >
+                {/* fine rose-gold inner hairline */}
+                <div
+                  className="absolute border border-b-0 border-brand-rose-gold/70"
+                  style={{ top: L.mobile ? 5 : 8, left: L.mobile ? 5 : 8, right: L.mobile ? 5 : 8, bottom: 0, borderRadius: `${r}px ${r}px 0 0` }}
+                />
+              </div>
+            );
+          })}
 
           {/* ---------- The four guests ---------- */}
           {GUESTS.map((g, i) => {
@@ -415,7 +493,7 @@ export default function HomeHero({ onBook }: { onBook: () => void }) {
             return (
               <div
                 key={g.key}
-                className="absolute z-10 flex flex-col items-center text-center"
+                className="absolute z-10 flex flex-col items-start text-left"
                 style={{
                   left: slot.left,
                   top: slot.top,
@@ -426,17 +504,12 @@ export default function HomeHero({ onBook }: { onBook: () => void }) {
                 }}
                 aria-hidden={o < 0.5}
               >
-                {!L.mobile && (
-                  <span className="flex items-center gap-3 font-brand-eyebrow text-brand-eyebrow uppercase text-brand-on-surface-variant tabular-nums">
-                    <span className="block h-px w-6 bg-brand-rose-gold" aria-hidden="true" />
-                    {g.index}
-                  </span>
-                )}
-                <h3 className="lg:mt-2 font-brand-display text-brand-mulberry-wine text-[20px] lg:text-[28px] leading-[1.15]">{g.title}</h3>
+                <span className="font-brand-eyebrow text-[10px] lg:text-brand-eyebrow uppercase text-brand-wine-60 tabular-nums">{g.index}</span>
+                <h3 className="mt-0.5 lg:mt-1 font-brand-display text-brand-mulberry-wine text-[19px] lg:text-[24px] xl:text-[27px] leading-[1.15]">{g.title}</h3>
                 {!L.mobile && <p className="mt-2 font-brand-body font-light text-[14px] leading-[1.65] text-brand-on-surface-variant">{g.copy}</p>}
                 <a
                   href="/services"
-                  className="group mt-1.5 lg:mt-3 inline-flex items-center gap-2 font-brand-label text-[11px] lg:text-brand-label-md uppercase tracking-[0.14em] text-brand-mulberry-wine"
+                  className="group mt-1 lg:mt-3 inline-flex items-center gap-2 font-brand-label text-[11px] lg:text-brand-label-md uppercase tracking-[0.14em] text-brand-mulberry-wine"
                 >
                   <span className="link-line pb-0.5">Explore</span>
                   <svg viewBox="0 0 24 24" className="w-3.5 h-3.5 transition-transform duration-500 group-hover:translate-x-1" fill="none" stroke="currentColor" strokeWidth="1.2" aria-hidden="true">

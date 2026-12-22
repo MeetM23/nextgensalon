@@ -37,7 +37,7 @@ export const TREATMENTS: Treatment[] = [
     description:
       "A cut mapped to your bone structure and natural fall, so it grows out beautifully for weeks. Finished with a glossy, movement-rich blow-dry.",
     duration: 75,
-    image: "/images/proto-hair.jpg",
+    image: "/images/look-hair.jpg",
     tags: ["Haircut", "Blow-dry"],
   },
   {
@@ -48,7 +48,7 @@ export const TREATMENTS: Treatment[] = [
     description:
       "A humidity-resistant silk finish with camellia mist and round-brush volume engineered to last through Ahmedabad weather.",
     duration: 50,
-    image: "/images/v2-hero.jpg",
+    image: "/images/photo-hair.jpg",
     tags: ["Blow-dry"],
   },
   {
@@ -59,7 +59,7 @@ export const TREATMENTS: Treatment[] = [
     description:
       "Sun-diffused ribbons of colour painted freehand for soft, seamless regrowth — protected throughout with bond-building care.",
     duration: 180,
-    image: "/images/v2-about.jpg",
+    image: "/images/photo-hair.jpg",
     tags: ["Balayage", "Ammonia-Free"],
   },
   {
@@ -70,7 +70,7 @@ export const TREATMENTS: Treatment[] = [
     description:
       "An ammonia-free translucent glaze that neutralises brassiness, seals the cuticle and restores a mirror-like shine.",
     duration: 60,
-    image: "/images/proto-hair.jpg",
+    image: "/images/look-hair.jpg",
     tags: ["Ammonia-Free"],
   },
   {
@@ -81,7 +81,7 @@ export const TREATMENTS: Treatment[] = [
     description:
       "Frizz-taming keratin infusion that leaves hair soft, manageable and naturally smooth for up to four months.",
     duration: 150,
-    image: "/images/v2-hero.jpg",
+    image: "/images/photo-hair.jpg",
     tags: ["Keratin"],
   },
   {
@@ -92,7 +92,7 @@ export const TREATMENTS: Treatment[] = [
     description:
       "Deep cleanse, gentle exfoliation and layered hydration with botanical serums for calm, luminous, camera-ready skin.",
     duration: 75,
-    image: "/images/proto-skin.jpg",
+    image: "/images/photo-skin.jpg",
     tags: ["Facial"],
   },
   {
@@ -114,7 +114,7 @@ export const TREATMENTS: Treatment[] = [
     description:
       "Private trial, skin prep and skin-true HD makeup with a sculptural updo and dupatta draping on the day.",
     duration: 180,
-    image: "/images/proto-makeup.jpg",
+    image: "/images/look-bridal.jpg",
     tags: ["Bridal"],
   },
   {
@@ -125,7 +125,7 @@ export const TREATMENTS: Treatment[] = [
     description:
       "Soft-glam makeup and styled hair for receptions, sangeet and celebrations — luminous in person and on camera.",
     duration: 90,
-    image: "/images/v2-hero-makeup.jpg",
+    image: "/images/photo-bridal.jpg",
     tags: ["Bridal"],
   },
 
@@ -138,7 +138,7 @@ export const TREATMENTS: Treatment[] = [
     description:
       "A consultation-led cut shaped to your face, texture and routine, finished with a wash and a styling lesson.",
     duration: 45,
-    image: "/images/v2-stylist-male.jpg",
+    image: "/images/photo-men.jpg",
     tags: ["Haircut"],
   },
   {
@@ -149,7 +149,7 @@ export const TREATMENTS: Treatment[] = [
     description:
       "Precise beard shaping and line-up with a hot-towel steam, conditioning oil and a calming face massage.",
     duration: 30,
-    image: "/images/v2-stylist-male.jpg",
+    image: "/images/photo-men.jpg",
     tags: ["Beard"],
   },
   {
@@ -160,7 +160,7 @@ export const TREATMENTS: Treatment[] = [
     description:
       "Subtle, low-maintenance colour that softens grey without a flat, dyed look — fades gracefully over time.",
     duration: 60,
-    image: "/images/v2-hero.jpg",
+    image: "/images/photo-men.jpg",
     tags: ["Grey Blending", "Ammonia-Free"],
   },
   {
@@ -182,7 +182,7 @@ export const TREATMENTS: Treatment[] = [
     description:
       "Purifying cleanse, extraction and a mattifying mask designed for men's skin, razor bumps and city pollution.",
     duration: 60,
-    image: "/images/proto-skin.jpg",
+    image: "/images/photo-men.jpg",
     tags: ["Facial"],
   },
   {
@@ -193,7 +193,7 @@ export const TREATMENTS: Treatment[] = [
     description:
       "Haircut, beard sculpt, facial and HD grooming makeup on the day, so you look composed in every photograph.",
     duration: 150,
-    image: "/images/v2-stylist-male.jpg",
+    image: "/images/photo-men.jpg",
     tags: ["Groom", "Beard"],
   },
 ];
