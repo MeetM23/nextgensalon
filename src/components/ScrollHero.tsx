@@ -1,21 +1,22 @@
 "use client";
 
 import Image from "next/image";
+import { ArrowDown, ArrowRight, HAIRLINE } from "@/components/icons";
 import { useEffect, useRef, useState } from "react";
 
 /* ===========================================================================
- * Scroll-story hero.
- * A tall section with a sticky, white stage. Scrolling drives one continuous
- * timeline (no scroll-jacking — the page scrolls normally):
- *   anchor 0  → the line-up: four guests, one per craft, in front of a giant
- *               Belgiano "NextGen" set in Mulberry Wine
- *   anchor 1+ → each guest in turn steps forward, the others drift away, and
- *               the giant word behind them becomes their craft (Hair, Skin…)
- * Layers move at different rates (word, people, copy) for a parallax feel.
+ * Services hero: a scroll story on one sticky ivory stage.
+ *   anchor 0  → the group portrait: five guests, shoulder to shoulder,
+ *               cropped by the blush panel that holds the
+ *               headline (one row on wide stages, two rows on tall ones)
+ *   anchor 1+ → the panel drops away, each guest in turn steps forward and
+ *               the others drift off, while the craft title travels in
+ * Titles, people and copy move at different rates for a parallax feel.
  * ========================================================================= */
 
 type Character = {
   key: string;
+  /** short label for the chapter rail */
   word: string;
   index: string;
   title: string;
@@ -34,7 +35,7 @@ const CHARACTERS: Character[] = [
     index: "01",
     title: "Hair Artistry",
     copy: "Precision cuts, dimensional colour and glossy blow-dries, shaped around you.",
-    src: "/images/models/hair-v2.png",
+    src: "/images/models/hair-v3.png",
     alt: "Model with long, glossy dark waves",
     w: 829,
     h: 1100,
@@ -45,7 +46,7 @@ const CHARACTERS: Character[] = [
     index: "02",
     title: "Skin & Nails",
     copy: "Botanical facials for a rested glow, finished with immaculate nail artistry.",
-    src: "/images/models/skin-v2.png",
+    src: "/images/models/skin-v3.png",
     alt: "Model with dewy, luminous skin and a blush-pink manicure",
     w: 773,
     h: 1100,
@@ -56,7 +57,7 @@ const CHARACTERS: Character[] = [
     index: "03",
     title: "Bridal & Occasion",
     copy: "Skin-true HD makeup and sculptural updos that last from vows to the last dance.",
-    src: "/images/models/bridal-v2.png",
+    src: "/images/models/bridal-v3.png",
     alt: "Bride with HD makeup, a sculpted chignon and gold jhumkas",
     w: 746,
     h: 1100,
@@ -67,15 +68,31 @@ const CHARACTERS: Character[] = [
     index: "04",
     title: "Grooming for Men",
     copy: "Tailored cuts, beard sculpting and hot-towel rituals, unhurried and precise.",
-    src: "/images/models/men-v2.png",
+    src: "/images/models/men-v3.png",
     alt: "Male model with a textured quiff, taper fade and sculpted beard",
     w: 828,
     h: 1100,
   },
 ];
 
+/* Everyone in the group portrait: the four crafts plus one guest who has no chapter of
+   his own, and leaves the stage when the story starts */
+const GUESTS: Pick<Character, "key" | "src" | "alt" | "w" | "h">[] = [
+  ...CHARACTERS,
+  {
+    key: "men-2",
+    src: "/images/models/men-wine-v3.png",
+    alt: "Smiling male model with a textured crop, short beard and wine shirt",
+    w: 1034,
+    h: 1100,
+  },
+];
+
 const N = CHARACTERS.length;
 const ANCHORS = N + 1; // line-up + one focus per guest
+/* Left to right in the one-row portrait. Bridal closes it: hers is the only cut-out
+   with a natural right side, the others need a neighbour in front of their crop line. */
+const ROW = [0, 4, 1, 3, 2];
 const SEGMENT_VH = 85; // scroll distance between anchors
 
 const clamp = (v: number, lo = 0, hi = 1) => Math.min(hi, Math.max(lo, v));
@@ -89,28 +106,83 @@ const easeInOut = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t 
 const GLIDE_MS = 900;
 
 type Pose = { x: number; y: number; s: number; o: number; z: number };
+type Stage = { W: number; H: number; panel: number };
 
-/* Where every guest stands at each anchor. x/y in vw/vh, s = scale */
-function poseAt(anchor: number, i: number, mobile: boolean): Pose {
+/* Below this the story uses its stacked, centred layout */
+const isCompact = (st: Stage) => st.W < 1024 || st.W < st.H;
+/* Unscaled figure height, px */
+const figureHeight = (st: Stage) => st.H * (isCompact(st) ? 0.82 : 0.9);
+
+/* The group portrait, in px: left edge, top edge and height of each figure.
+   Most cut-outs are cropped straight down their right side, so each guest stands in
+   front of the one to the left. */
+function groupPortrait({ W, H, panel }: Stage) {
+  const top = W < 1024 ? 96 : 112; // just under the logo
+  const V = H - panel - top; // room above the panel
+  const width = (i: number, h: number) => (h * GUESTS[i].w) / GUESTS[i].h;
+
+  if (W < V * 1.6) {
+    /* Tall stage: Hair and Grooming behind, the other three in front, every face clear */
+    const k = Math.min(1, V / W);
+    const slack = Math.max(0, V - W * k);
+    const t = top + Math.min(slack * 0.25, 0.06 * W);
+    const drop = 0.5 * W * k + Math.min(slack * 0.5, 0.05 * W);
+    /* every figure reaches behind the panel, so no crop line shows */
+    const reach = top + V + 2;
+    const back = Math.max(W * k, reach - t);
+    const front = Math.max(0.82 * W * k, reach - t - drop);
+    const from = W / 2 - 0.59 * front;
+    return [
+      { left: W - 1.2 * W * k, top: t + 0.03 * W * k, h: back, z: 1 },
+      { left: from - 0.1 * front, top: t + drop, h: front * 0.96, z: 3 },
+      { left: from + 0.686 * front, top: t + drop + 0.01 * W * k, h: front, z: 5 },
+      { left: 1.06 * W - width(3, back), top: t, h: back, z: 2 },
+      { left: from + 0.25 * front, top: t + drop + 0.07 * W * k, h: front, z: 4 },
+    ];
+  }
+
+  /* Wide stage: one centred row, shown to the chest with air at both sides.
+     Sizes even out the faces, as Skin is photographed closer than the rest. */
+  const scale = [1, 0.93, 0.97, 1, 1.04];
+  const dip = [0.03, 0.06, 0.05, 0, 0.02];
+  /* of h, between neighbours along ROW: hides each crop line, stays clear of every face */
+  const overlap = [0.25, 0.5, 0.24, 0.24, 0];
+  const units = scale.reduce((sum, k, i) => sum + width(i, k), 0) - overlap.reduce((a, b) => a + b, 0);
+  const h = Math.min(V / 0.9, (0.98 * W) / units);
+  const y = Math.max(top, top + V - 0.95 * h);
+  const figs: { left: number; top: number; h: number; z: number }[] = [];
+  let left = (W - units * h) / 2;
+  ROW.forEach((i, slot) => {
+    figs[i] = { left, top: y + dip[i] * h, h: h * scale[i], z: slot + 1 };
+    left += width(i, h * scale[i]) - overlap[slot] * h;
+  });
+  return figs;
+}
+
+/* Where every guest stands at each anchor: px from the bottom centre of the stage, s = scale */
+function poseAt(anchor: number, i: number, st: Stage): Pose {
+  const { W, H } = st;
+  const compact = isCompact(st);
   if (anchor === 0) {
-    const spread = mobile ? [-27, -9, 11, 31] : [-27, -9, 9, 27];
-    const scale = mobile ? [0.36, 0.42, 0.42, 0.36] : [0.46, 0.5, 0.5, 0.46];
-    /* lift the busts so faces clear the tagline below */
-    const lift = mobile ? [-27, -30, -30, -27] : [-12, -14, -14, -12];
-    /* on narrow screens stack left→right so every face stays visible */
-    return { x: spread[i], y: lift[i], s: scale[i], o: 1, z: mobile ? i + 1 : i === 1 || i === 2 ? 3 : 2 };
+    const g = groupPortrait(st)[i];
+    const w = (g.h * GUESTS[i].w) / GUESTS[i].h;
+    return { x: g.left + w / 2 - W / 2, y: g.top + g.h - H, s: g.h / figureHeight(st), o: 1, z: g.z };
   }
   const focus = anchor - 1;
-  if (i === focus) return { x: mobile ? 0 : 13, y: 0, s: 0.95, o: 1, z: 5 };
-  if (i < focus) return { x: mobile ? -10 : -6, y: -26, s: 0.86, o: 0, z: 1 };
-  return { x: mobile ? 14 : 22, y: 30, s: 0.9, o: 0, z: 1 };
+  if (i === focus) return { x: compact ? 0 : 0.16 * W, y: 0, s: 0.97, o: 1, z: 5 };
+  if (i < focus) return { x: (compact ? -0.1 : -0.06) * W, y: -0.26 * H, s: 0.86, o: 0, z: 1 };
+  return { x: (compact ? 0.14 : 0.22) * W, y: 0.3 * H, s: 0.9, o: 0, z: 1 };
 }
 
 export default function ScrollHero({ onBook }: { onBook: () => void }) {
   const sectionRef = useRef<HTMLElement>(null);
   /* a = continuous anchor position, 0 … ANCHORS-1 */
   const [a, setA] = useState(0);
-  const [mobile, setMobile] = useState(false);
+  /* Measured stage; the guests stay hidden until it is known, then make their entrance */
+  const stageRef = useRef<HTMLDivElement>(null);
+  const panelRef = useRef<HTMLDivElement>(null);
+  const [stage, setStage] = useState<Stage | null>(null);
+  const mobile = stage ? isCompact(stage) : false;
   const glideRef = useRef<(anchor: number) => void>(() => {});
 
   /* ---- One gesture = one stage ----
@@ -261,13 +333,19 @@ export default function ScrollHero({ onBook }: { onBook: () => void }) {
       if (!frame) frame = requestAnimationFrame(measure);
     };
     const onResize = () => {
-      setMobile(window.innerWidth < 768);
+      const el = stageRef.current;
+      if (el) setStage({ W: el.clientWidth, H: el.clientHeight, panel: panelRef.current?.offsetHeight ?? 0 });
       onScroll();
     };
     onResize();
+    /* the panel's height settles once the fonts are in */
+    const ro = new ResizeObserver(onResize);
+    if (stageRef.current) ro.observe(stageRef.current);
+    if (panelRef.current) ro.observe(panelRef.current);
     window.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("resize", onResize);
     return () => {
+      ro.disconnect();
       cancelAnimationFrame(frame);
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("resize", onResize);
@@ -282,121 +360,99 @@ export default function ScrollHero({ onBook }: { onBook: () => void }) {
   /* Jump the page to the scroll position of an anchor */
   const goTo = (anchor: number) => glideRef.current(anchor);
 
-  const words = ["NextGen", ...CHARACTERS.map((c) => c.word)];
-
   return (
     <section
       ref={sectionRef}
       data-hero
-      aria-label="NextGen Salon — hair, skin, bridal and grooming"
-      className="relative bg-white"
+      aria-label="Our services: hair, skin, bridal and grooming"
+      className="relative bg-brand-ivory"
       style={{ height: `${100 + SEGMENT_VH * (ANCHORS - 1)}svh` }}
     >
-      <div className="sticky top-0 h-[100svh] overflow-hidden">
-        {/* Soft champagne glow — gives the white stage depth without colour noise */}
-        <div
-          className="absolute inset-0 pointer-events-none"
-          style={{
-            background:
-              "radial-gradient(60% 55% at 50% 62%, rgba(254,230,212,0.85) 0%, rgba(254,230,212,0.35) 45%, rgba(255,255,255,0) 75%)",
-          }}
-        />
-
-        {/* ---------- Layer 1: giant word (moves fastest — parallax) ---------- */}
-        <div className="absolute inset-x-0 top-[118px] md:top-[150px] bottom-0 pointer-events-none" aria-hidden="true">
-          {words.map((w, j) => {
-            const d = j - a; // distance from the current anchor
-            const o = clamp(1 - Math.abs(d) * 2);
-            if (o <= 0) return null;
-            return (
-              <div
-                key={w}
-                className="absolute inset-x-0 top-0 flex justify-center will-change-transform"
-                style={{ transform: `translate3d(${d * -18 + (j > 0 && !mobile ? -10 : 0)}vw, ${d * 22}vh, 0)`, opacity: o }}
-              >
-                <span
-                  className="font-brand-display text-brand-mulberry-wine leading-none whitespace-nowrap select-none"
-                  style={{
-                    /* short words set larger so letters show either side of the head */
-                    fontSize: `min(${clamp(110 / w.length, mobile ? 19 : 17, mobile ? 34 : 26)}vw, ${mobile ? 30 : 40}svh)`,
-                    letterSpacing: "-0.02em",
-                  }}
-                >
-                  {w}
-                </span>
-              </div>
-            );
-          })}
-        </div>
-
-        {/* ---------- Layer 2: the guests ---------- */}
+      <div ref={stageRef} className="sticky top-0 h-[100svh] overflow-hidden">
+        {/* ---------- Layer 1: the guests ---------- */}
         <div className="absolute inset-0 pointer-events-none">
-          {CHARACTERS.map((c, i) => {
-            const p0 = poseAt(seg, i, mobile);
-            const p1 = poseAt(seg + 1, i, mobile);
+          {GUESTS.map((c, i) => {
+            const st = stage ?? { W: 1440, H: 900, panel: 230 };
+            const p0 = poseAt(seg, i, st);
+            const p1 = poseAt(seg + 1, i, st);
             const x = lerp(p0.x, p1.x, f);
             const y = lerp(p0.y, p1.y, f);
             const s = lerp(p0.s, p1.s, f);
             const o =
               p1.o < p0.o ? lerp(p0.o, p1.o, clamp(f * 2.2)) : p1.o > p0.o ? lerp(p0.o, p1.o, clamp(f * 2.2 - 1.2)) : p0.o;
             const z = f < 0.5 ? p0.z : p1.z;
-            if (o <= 0.01) return null;
+            /* Crisp in the group, where neighbours and the panel hide the crop lines.
+               Alone on the stage, the cropped sides and base soften into the ivory. */
+            const edge = `rgba(0,0,0,${1 - clamp(introOut * 2.5)})`;
+            const mask = introOut > 0 ? `linear-gradient(to right, ${edge}, #000 14%, #000 84%, ${edge} 99%), linear-gradient(to bottom, #000 76%, ${edge} 99%)` : undefined;
             return (
               <div
                 key={c.key}
                 className="absolute bottom-0 left-1/2 will-change-transform"
                 style={{
-                  height: mobile ? "74svh" : "84svh",
+                  height: figureHeight(st),
                   aspectRatio: `${c.w} / ${c.h}`,
-                  transform: `translate3d(calc(-50% + ${x}vw), ${y}vh, 0) scale(${s})`,
+                  transform: `translate3d(calc(-50% + ${x}px), ${y}px, 0) scale(${s})`,
                   transformOrigin: "50% 100%",
                   opacity: o,
                   zIndex: z,
-                  /* dissolve the crop line into the white stage */
-                  maskImage: "linear-gradient(to bottom, #000 72%, transparent 97%)",
-                  WebkitMaskImage: "linear-gradient(to bottom, #000 72%, transparent 97%)",
+                  /* hidden, not unmounted: the entrance plays once, never on the way back */
+                  visibility: stage && o > 0.01 ? undefined : "hidden",
+                  maskImage: mask,
+                  maskComposite: "intersect",
                 }}
               >
-                <Image src={c.src} alt={c.alt} fill priority={i < 2} sizes="(max-width: 768px) 80vw, 45vw" className="object-contain object-bottom" />
+                {/* entrance: one after another, left to right */}
+                <div className={`relative w-full h-full ${stage ? "hero-rise" : ""}`} style={{ animationDelay: `${100 + (mobile ? i : ROW.indexOf(i)) * 130}ms` }}>
+                  <Image src={c.src} alt={c.alt} fill preload={i < 2} loading={i < 2 ? undefined : "eager"} sizes="(max-width: 1023px) 95vw, 48vw" className="object-contain object-bottom" />
+                </div>
               </div>
             );
           })}
         </div>
 
-        {/* ---------- Layer 3a: line-up tagline ---------- */}
+        {/* ---------- Layer 2: the headline panel; drops away as the story starts ---------- */}
         <div
-          className="absolute inset-x-0 bottom-0 z-10 flex flex-col items-center text-center px-6 pb-9 md:pb-10 pt-16 bg-gradient-to-t from-white via-white/95 to-transparent"
-          style={{ opacity: 1 - introOut, transform: `translateY(${introOut * 40}px)`, pointerEvents: introOut > 0.5 ? "none" : "auto" }}
+          ref={panelRef}
+          className="absolute inset-x-0 bottom-0 z-10 bg-brand-champagne-blush"
+          style={{ transform: `translateY(${introOut * 101}%)`, visibility: introOut >= 1 ? "hidden" : undefined, pointerEvents: introOut > 0.5 ? "none" : "auto" }}
         >
-          <span className="font-brand-eyebrow text-brand-eyebrow uppercase text-brand-on-surface-variant hero-rise" style={{ animationDelay: "200ms" }}>
-            Luxury Hair &amp; Beauty · Bodakdev
-          </span>
-          <h1 className="mt-4 font-brand-display text-brand-mulberry-wine text-[28px] sm:text-[36px] lg:text-[40px] leading-[1.1] hero-rise" style={{ animationDelay: "350ms" }}>
-            A premium salon experience,
-            <br className="hidden sm:block" /> crafted for every you.
-          </h1>
-          <div className="mt-6 flex flex-wrap items-center justify-center gap-x-8 gap-y-4 hero-rise" style={{ animationDelay: "500ms" }}>
-            <button
-              type="button"
-              onClick={onBook}
-              className="inline-flex items-center justify-center rounded-[1px] bg-brand-mulberry-wine text-brand-champagne-blush hover:bg-brand-wine-80 transition-colors duration-500 font-brand-label text-brand-label-lg uppercase px-9 py-[18px] cursor-pointer"
-            >
-              Book a Visit
-            </button>
-            <button
-              type="button"
-              onClick={() => goTo(1)}
-              className="group inline-flex items-center gap-3 font-brand-label text-brand-label-lg uppercase text-brand-mulberry-wine cursor-pointer"
-            >
-              <span className="link-line pb-1">Meet our crafts</span>
-              <svg viewBox="0 0 24 24" className="w-4 h-4 transition-transform duration-500 group-hover:translate-y-1" fill="none" stroke="currentColor" strokeWidth="1.2" aria-hidden="true">
-                <path d="M12 4v16M6 14l6 6 6-6" />
-              </svg>
-            </button>
+          <div className="max-w-[1280px] mx-auto px-6 md:px-12 pt-6 pb-7 lg:pt-7 lg:pb-8 grid grid-cols-1 lg:grid-cols-[auto_minmax(0,560px)] lg:justify-between gap-x-16 gap-y-3 lg:items-end">
+            <div>
+              <p className="font-brand-eyebrow text-[11px] sm:text-brand-eyebrow uppercase text-brand-on-surface-variant hero-rise" style={{ animationDelay: "550ms" }}>
+                Our Expertise · Bodakdev
+              </p>
+              <h1 className="mt-3 lg:mt-4 font-brand-display text-brand-mulberry-wine text-[min(28px,7.2vw)] sm:text-[40px] lg:text-[36px] xl:text-[46px] lg:whitespace-nowrap leading-[1.1] tracking-[-0.01em] text-balance hero-rise" style={{ animationDelay: "650ms" }}>
+                Beauty, thoughtfully crafted.
+              </h1>
+            </div>
+            {/* right padding keeps the actions clear of the floating Enquire button */}
+            <div className="lg:pr-[110px] hero-rise" style={{ animationDelay: "750ms" }}>
+              <p className="font-brand-body text-[15px] lg:text-base leading-[1.65] text-brand-on-surface-variant max-w-[480px] [@media(max-height:560px)]:hidden max-sm:[@media(max-height:760px)]:hidden">
+                From precision hair artistry to bridal beauty and refined grooming, discover services designed around you.
+              </p>
+              <div className="mt-4 flex flex-wrap items-center gap-x-8 gap-y-3">
+                <button
+                  type="button"
+                  onClick={onBook}
+                  className="btn-sweep inline-flex items-center justify-center rounded-[1px] bg-brand-mulberry-wine text-brand-champagne-blush font-brand-label text-brand-label-lg uppercase px-8 py-3.5 cursor-pointer"
+                >
+                  Book a Visit
+                </button>
+                <button
+                  type="button"
+                  onClick={() => goTo(1)}
+                  className="group inline-flex items-center gap-3 py-2 font-brand-label text-brand-label-lg uppercase text-brand-mulberry-wine cursor-pointer"
+                >
+                  <span className="link-line pb-1">Explore our crafts</span>
+                  <ArrowDown className="w-4 h-4" strokeWidth={HAIRLINE} aria-hidden="true" />
+                </button>
+              </div>
+            </div>
           </div>
         </div>
 
-        {/* ---------- Layer 3b: craft copy (moves slowest) ---------- */}
+        {/* ---------- Layer 3: craft copy (the title travels sideways, the copy rises) ---------- */}
         {CHARACTERS.map((c, i) => {
           const d = i + 1 - a;
           const o = clamp(1 - Math.abs(d) * 2.2);
@@ -406,28 +462,31 @@ export default function ScrollHero({ onBook }: { onBook: () => void }) {
               key={c.key}
               className={`absolute z-10 ${
                 mobile
-                  ? "inset-x-0 bottom-0 px-6 pb-8 pt-20 bg-gradient-to-t from-white via-white/90 to-transparent text-center items-center"
-                  : "left-[max(3rem,calc((100vw-1280px)/2+3rem))] bottom-[max(3rem,9svh)] max-w-[400px] items-start"
+                  ? "inset-x-0 bottom-0 px-6 pb-8 pt-20 bg-gradient-to-t from-brand-ivory via-brand-ivory/90 to-transparent text-center items-center"
+                  : "left-[max(3rem,calc((100vw-1280px)/2+3rem))] top-[54%] max-w-[min(500px,38vw)] items-start"
               } flex flex-col gap-4`}
               style={{
                 opacity: o,
-                transform: `translateY(${d * (mobile ? 30 : 60)}px)`,
+                transform: mobile ? `translateY(${d * 30}px)` : `translateY(calc(-50% + ${d * 60}px))`,
                 pointerEvents: o > 0.6 ? "auto" : "none",
               }}
             >
               <div className="flex items-center gap-4">
-                <span className="block h-px w-8 bg-brand-rose-gold" aria-hidden="true" />
+                <span className="block h-px w-8 bg-brand-eucalyptus" aria-hidden="true" />
                 <span className="font-brand-eyebrow text-brand-eyebrow uppercase text-brand-on-surface-variant tabular-nums">
                   {c.index} / {String(N).padStart(2, "0")}
                 </span>
               </div>
-              <h2 className="font-brand-display text-brand-mulberry-wine text-[32px] md:text-[44px] leading-[1.05]">{c.title}</h2>
-              <p className="font-brand-body font-light text-[15px] md:text-base leading-[1.7] text-brand-on-surface-variant">{c.copy}</p>
+              <h2
+                className="font-brand-display text-brand-mulberry-wine text-[34px] md:text-[48px] lg:text-[min(60px,4.3vw)] leading-[1.05] tracking-[-0.01em] will-change-transform"
+                style={{ transform: `translate3d(${d * -18}vw, 0, 0)` }}
+              >
+                {c.title}
+              </h2>
+              <p className="font-brand-body text-[15px] md:text-base leading-[1.7] text-brand-on-surface-variant max-w-[420px]">{c.copy}</p>
               <a href="#services" className="group inline-flex items-center gap-3 font-brand-label text-brand-label-lg uppercase text-brand-mulberry-wine">
                 <span className="link-line pb-1">Explore the menu</span>
-                <svg viewBox="0 0 24 24" className="w-4 h-4 transition-transform duration-500 group-hover:translate-x-1" fill="none" stroke="currentColor" strokeWidth="1.2" aria-hidden="true">
-                  <path d="M4 12h16M14 6l6 6-6 6" />
-                </svg>
+                <ArrowRight className="w-4 h-4" strokeWidth={HAIRLINE} aria-hidden="true" />
               </a>
             </div>
           );
@@ -436,7 +495,9 @@ export default function ScrollHero({ onBook }: { onBook: () => void }) {
         {/* ---------- Chapter rail ---------- */}
         <nav
           aria-label="Hero chapters"
-          className="hidden md:flex absolute z-20 right-[max(2rem,calc((100vw-1280px)/2+3rem))] top-1/2 -translate-y-1/2 flex-col gap-4"
+          /* waits for the story to start, so nothing sits over the group portrait */
+          style={{ opacity: introOut, visibility: introOut > 0.05 ? undefined : "hidden" }}
+          className="hidden lg:flex absolute z-20 right-[max(2rem,calc((100vw-1280px)/2+3rem))] top-1/2 -translate-y-1/2 flex-col gap-4"
         >
           {CHARACTERS.map((c, i) => {
             const on = nearest === i + 1;
@@ -449,7 +510,7 @@ export default function ScrollHero({ onBook }: { onBook: () => void }) {
                 className="group flex items-center justify-end gap-3 cursor-pointer"
               >
                 <span
-                  className={`font-brand-eyebrow text-[10px] tracking-[0.2em] uppercase transition-all duration-500 ${
+                  className={`font-brand-eyebrow text-[11px] tracking-[0.16em] uppercase transition-all duration-500 ${
                     on ? "text-brand-mulberry-wine opacity-100" : "text-brand-on-surface-variant opacity-0 group-hover:opacity-100"
                   }`}
                 >

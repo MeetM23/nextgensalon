@@ -1,14 +1,15 @@
 "use client";
 
 import Image from "next/image";
+import { ArrowDown, ArrowRight, HAIRLINE } from "@/components/icons";
 import { useEffect, useRef, useState } from "react";
 
 /* ===========================================================================
- * Home hero — two stages on one sticky white stage.
- *   stage 0 → the line-up: four guests close together in front of the giant
- *             Belgiano "NextGen", with the tagline below. No labels.
- *   stage 1 → one scroll later the word and tagline fade away and the four
- *             glide into evenly spaced columns, each with its craft, a line
+ * Home hero — two stages on one sticky ivory stage.
+ *   stage 0 → the opening: the headline and actions on the left, one tall
+ *             portrait on the right. Nothing else competes with them.
+ *   stage 1 → one scroll later the headline fades away and the other three
+ *             guests deal out from behind the portrait into four arches, each with its craft, a line
  *             of copy and a link. Then the page scrolls on normally.
  * One wheel notch / swipe / arrow key glides between the stages (same feel
  * as the /services story); a scrollbar drag scrubs it.
@@ -20,40 +21,45 @@ const GUESTS = [
     index: "01",
     title: "Hair Artistry",
     copy: "Precision cuts, dimensional colour and glossy blow-dries, shaped around you.",
-    src: "/images/models/hair-v2.png",
+    src: "/images/models/hair-v3.png",
     alt: "Model with long, glossy dark waves",
     ar: 829 / 1100,
-    tint: ["#fdeee3", "#f6d9c7"],
-  },
-  {
-    key: "skin",
-    index: "02",
-    title: "Skin & Nails",
-    copy: "Botanical facials for a rested glow, finished with immaculate nail artistry.",
-    src: "/images/models/skin-v2.png",
-    alt: "Model with dewy, luminous skin and a blush-pink manicure",
-    ar: 773 / 1100,
-    tint: ["#fef4ec", "#f9e2d3"],
+    face: [0.52, 0.3], // centre of the face within the cut-out (x, y)
+    ground: "bg-brand-champagne-blush",
   },
   {
     key: "bridal",
-    index: "03",
+    index: "02",
     title: "Bridal & Occasion",
     copy: "Skin-true HD makeup and sculptural updos that last from vows to the last dance.",
-    src: "/images/models/bridal-v2.png",
+    src: "/images/models/bridal-v3.png",
     alt: "Bride with HD makeup, a sculpted chignon and gold jhumkas",
     ar: 746 / 1100,
-    tint: ["#fbe9e4", "#f0cfc6"],
+    face: [0.36, 0.33],
+    ground: "bg-brand-champagne-blush",
   },
   {
     key: "men",
-    index: "04",
+    index: "03",
     title: "Grooming for Men",
     copy: "Tailored cuts, beard sculpting and hot-towel rituals, unhurried and precise.",
-    src: "/images/models/men-v2.png",
+    src: "/images/models/men-v3.png",
     alt: "Male model with a textured quiff, taper fade and sculpted beard",
     ar: 828 / 1100,
-    tint: ["#f6efea", "#e8dad1"],
+    face: [0.42, 0.34],
+    ground: "bg-brand-eucalyptus",
+  },
+  {
+    /* the focal portrait: direct gaze, the one large panel of the opening spread */
+    key: "skin",
+    index: "04",
+    title: "Skin & Nails",
+    copy: "Botanical facials for a rested glow, finished with immaculate nail artistry.",
+    src: "/images/models/skin-v3.png",
+    alt: "Model with dewy, luminous skin and a blush-pink manicure",
+    ar: 773 / 1100,
+    face: [0.4, 0.37],
+    ground: "bg-brand-champagne-blush",
   },
 ];
 
@@ -63,6 +69,26 @@ const easeInOut = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t 
 const GLIDE_MS = 1100;
 const sine = (t: number) => 0.5 - 0.5 * Math.cos(Math.PI * t);
 
+/* Stage 0 has no feathering at all: every figure is cropped cleanly by her panel.
+   On the way to the arches the foot and the sides soften (k: 0 → 1). */
+const footMask = (k: number) =>
+  `linear-gradient(to bottom, #000 ${100 - 40 * k}%, rgba(0,0,0,${1 - 0.25 * k}) ${100 - 26 * k}%, rgba(0,0,0,${1 - 0.7 * k}) ${100 - 13 * k}%, rgba(0,0,0,${1 - k}) ${100 - 3 * k}%)`;
+const sideMask = (f: number) =>
+  `linear-gradient(to right, rgba(0,0,0,${f > 0 ? 0 : 1}) 0%, #000 ${f}%, #000 ${100 - f}%, rgba(0,0,0,${f > 0 ? 0 : 1}) 100%)`;
+const ARCH_FADE = 16; // % of the figure's width softened on each side, inside the arch
+
+type Rect = { left: number; top: number; width: number; height: number };
+/* Stand a figure in a stage-0 panel: scaled to over-fill the panel's width (so the panel
+   edge crops her, never a cut-out edge), her face centred on (ax, ay) of the panel */
+function stand(p: Rect, g: (typeof GUESTS)[number], fill: number, ay: number): Pose {
+  const fw = p.width * fill;
+  const fh = fw / g.ar;
+  const want = p.left + p.width / 2 + (0.5 - g.face[0]) * fw;
+  const cx = Math.min(p.left + fw / 2, Math.max(p.left + p.width - fw / 2, want));
+  const by = Math.max(p.top + p.height, p.top + ay * p.height + (1 - g.face[1]) * fh);
+  return { cx, by, h: fh };
+}
+
 type Pose = { cx: number; by: number; h: number }; // centre x, bottom y, height (px)
 type Slot = { left: number; top: number; width: number };
 
@@ -71,36 +97,24 @@ function layout(W: number, H: number, band: number) {
   const mobile = W < 1024;
   const a: Pose[] = [];
   const b: Pose[] = [];
+  const pa: Rect[] = []; // stage-0 panels
   const text: Slot[] = [];
   const arch: (Slot & { height: number })[] = [];
   let sidePad = 24; // stage-1 page margin
-  let za: number[]; // stage-0 stacking order
-  let wordTop: number; // top of the word's line box
-  let wordLeft: number;
-  let wordSize: number;
-  let bandPadR = 0; // keeps the desktop actions clear of the floating Enquire button
   let head: number; // top of the stage-1 heading
 
   if (!mobile) {
-    /* stage 0: the word left-aligned and readable on top; the row below it with only
-       the heads overlapping the word's baseline; the tagline band underneath */
+    /* stage 0: one tall portrait on the right margin, between the header and the craft
+       index. The other three guests wait behind it, unseen, until the scroll deals them out. */
     const padX = Math.max(48, (W - 1280) / 2 + 48);
-    wordSize = Math.min(0.2 * W, 0.25 * H);
-    wordTop = 100;
-    bandPadR = Math.max(0, 190 - padX);
-    wordLeft = padX - 0.03 * wordSize;
-    const rowTop = wordTop + 0.62 * wordSize;
-    const bottom = H - (band || 200) + 28; // the faded crop line tucks under the text band
-    const ph = Math.max(200, Math.min(bottom - rowTop, 0.27 * W));
-    const overlap = 0.024 * W;
-    const widths = GUESTS.map((g) => ph * g.ar);
-    const total = widths.reduce((s, w) => s + w, 0) - overlap * 3;
-    let x = (W - total) / 2 + 0.02 * W;
-    widths.forEach((w) => {
-      a.push({ cx: x + w / 2, by: bottom, h: ph });
-      x += w - overlap;
+    const top0 = 128;
+    const ph = Math.max(240, H - 112 - top0);
+    const pw = Math.min(0.42 * (W - 2 * padX), 0.78 * ph);
+    const focal = { left: W - padX - pw, top: top0, width: pw, height: ph };
+    GUESTS.forEach((g) => {
+      pa.push(focal);
+      a.push(stand(focal, g, 1.14, 0.4));
     });
-    za = [1, 2, 2, 1];
 
     /* stage 1: an editorial arch gallery. Four tall arches, the 2nd and 4th dropped
        a step lower, each guest standing inside hers; the copy left-aligned beneath */
@@ -124,20 +138,15 @@ function layout(W: number, H: number, band: number) {
     });
     sidePad = padX;
   } else {
-    /* stage 0 (mobile first): one zig-zag row with depth. Hair and Bridal stand in
-       front, Skin and Grooming a step higher behind them; the row bleeds to the edges.
-       The word sits left-aligned above the heads, the text block below, left-aligned. */
-    const raise = 0.2;
+    /* stage 0 (mobile first): the portrait fills the space between the header and the
+       text block; the other three guests wait behind it. */
     const bandH = band || 260;
-    const P = Math.max(130, Math.min(0.58 * W, (H - bandH - 104 - 120) / (1 + raise - 0.15)));
-    const frontBottom = H - bandH + 0.15 * P; // faded crop line tucks under the text
-    const backBottom = frontBottom - raise * P;
-    /* "Next" / "Gen" on two staggered lines, as large as the space above the heads allows */
-    wordSize = Math.max(56, Math.min(0.4 * W, (backBottom - P - 104) / 1.66));
-    wordTop = backBottom - P - 1.66 * wordSize;
-    wordLeft = 20 - 0.03 * wordSize;
-    [0.16, 0.42, 0.62, 0.85].forEach((f, i) => a.push({ cx: f * W, by: i % 2 ? backBottom : frontBottom, h: P }));
-    za = [3, 1, 3, 2];
+    const top0 = 108;
+    const focal = { left: 20, top: top0, width: W - 40, height: Math.max(140, H - bandH - 8 - top0) };
+    GUESTS.forEach((g) => {
+      pa.push(focal);
+      a.push(stand(focal, g, 1.2, 0.4));
+    });
 
     /* stage 1: a 2×2 arch gallery, the right column dropped a half step */
     const padX = 20;
@@ -162,7 +171,7 @@ function layout(W: number, H: number, band: number) {
     });
     sidePad = padX;
   }
-  return { mobile, a, b, text, arch, za, wordTop, wordLeft, wordSize, bandPadR, head, sidePad };
+  return { mobile, a, b, pa, text, arch, head, sidePad };
 }
 
 export default function HomeHero({ onBook }: { onBook: () => void }) {
@@ -331,54 +340,10 @@ export default function HomeHero({ onBook }: { onBook: () => void }) {
   const textIn = sine(clamp((t - 0.55) / 0.4)); // column copy arrives late
 
   return (
-    <section ref={ref} data-hero aria-label="NextGen Salon — hair, skin, bridal and grooming" className="relative bg-white" style={{ height: "200svh" }}>
+    <section ref={ref} data-hero aria-label="NextGen Salon — hair, skin, bridal and grooming" className="relative bg-brand-surface" style={{ height: "200svh" }}>
       <div className="sticky top-0 h-[100svh] overflow-hidden">
-        {/* Soft champagne glow (gives way to clean white once the arches arrive) */}
-        <div
-          className="absolute inset-0 pointer-events-none"
-          style={{
-            opacity: 1 - 0.75 * sine(clamp((t - 0.3) / 0.6)),
-            background:
-              "radial-gradient(70% 55% at 50% 58%, rgba(254,230,212,0.9) 0%, rgba(254,230,212,0.35) 45%, rgba(255,255,255,0) 75%)",
-          }}
-        />
-
         {/* Measured layout: hidden until the viewport is known, so nothing jumps on load */}
         <div className="absolute inset-0 transition-opacity duration-700" style={{ opacity: vp ? 1 : 0 }}>
-          {/* ---------- Giant word (sinks and fades) ---------- */}
-          <div
-            className="absolute pointer-events-none will-change-transform"
-            aria-hidden="true"
-            style={{
-              top: L.wordTop,
-              left: L.wordLeft,
-              height: L.wordSize,
-              transformOrigin: "0% 50%",
-              transform: `translate3d(0, ${t * 18}svh, 0) scale(${1 + t * 0.06})`,
-              opacity: 1 - introOut,
-            }}
-          >
-            {L.mobile ? (
-              /* phones & tablets: two staggered lines, "Next" left and "Gen" right */
-              <span
-                className="block font-brand-display text-brand-mulberry-wine leading-none select-none hero-rise"
-                style={{ fontSize: L.wordSize, width: (vp?.W ?? 390) - 40 + 0.03 * L.wordSize, letterSpacing: "-0.02em", animationDelay: "100ms" }}
-              >
-                <span className="block">Next</span>
-                <span className="block text-right" style={{ marginTop: -0.16 * L.wordSize }}>
-                  Gen
-                </span>
-              </span>
-            ) : (
-              <span
-                className="font-brand-display text-brand-mulberry-wine leading-none whitespace-nowrap select-none hero-rise"
-                style={{ fontSize: L.wordSize, letterSpacing: "-0.02em", animationDelay: "100ms" }}
-              >
-                NextGen
-              </span>
-            )}
-          </div>
-
           {/* ---------- Stage-1 heading: editorial, left-aligned; intro + link on the right ---------- */}
           <div
             className="absolute flex items-end justify-between gap-10"
@@ -393,94 +358,82 @@ export default function HomeHero({ onBook }: { onBook: () => void }) {
             aria-hidden={textIn < 0.5}
           >
             <div>
-              <span className="flex items-center gap-3 font-brand-eyebrow text-[10px] sm:text-brand-eyebrow max-sm:tracking-[0.2em] uppercase text-brand-on-surface-variant whitespace-nowrap">
-                <span className="block h-px w-8 bg-brand-rose-gold" aria-hidden="true" />
+              <span className="flex items-center gap-3 font-brand-eyebrow text-[11px] sm:text-brand-eyebrow max-sm:tracking-[0.16em] uppercase text-brand-on-surface-variant whitespace-nowrap">
+                <span className="block h-px w-8 bg-brand-eucalyptus" aria-hidden="true" />
                 Four crafts · One studio
               </span>
               <h2 className="mt-2 lg:mt-3 font-brand-display text-brand-mulberry-wine text-[28px] lg:text-[44px] leading-[1.05] tracking-[-0.01em]">
-                Every craft, <em className="italic text-brand-wine-60">under one roof.</em>
+                Every craft, <span className="text-brand-wine-80">under one roof.</span>
               </h2>
             </div>
             {!L.mobile && (
               <div className="flex flex-col items-start gap-4 max-w-[340px] pb-1">
-                <p className="font-brand-body font-light text-[15px] leading-[1.65] text-brand-on-surface-variant">
+                <p className="font-brand-body text-[16px] leading-[1.65] text-brand-on-surface-variant">
                   Four specialist teams, one unhurried studio &mdash; each visit is planned around you.
                 </p>
                 <a href="/services" className="group inline-flex items-center gap-3 font-brand-label text-brand-label-md uppercase text-brand-mulberry-wine">
                   <span className="link-line pb-0.5">All services</span>
-                  <svg viewBox="0 0 24 24" className="w-4 h-4 transition-transform duration-500 group-hover:translate-x-1" fill="none" stroke="currentColor" strokeWidth="1.2" aria-hidden="true">
-                    <path d="M4 12h16M14 6l6 6-6 6" />
-                  </svg>
+                  <ArrowRight className="w-4 h-4" strokeWidth={HAIRLINE} aria-hidden="true" />
                 </a>
               </div>
             )}
           </div>
 
-          {/* ---------- Stage-1 arches: each guest's frame, rising in behind her ---------- */}
+          {/* ---------- The four portraits: each a panel that reshapes into her arch ---------- */}
           {GUESTS.map((g, i) => {
-            const s = L.arch[i];
-            const o = sine(clamp((t - 0.28 - i * 0.04) / 0.5));
-            const r = s.width / 2;
-            return (
-              <div
-                key={g.key}
-                aria-hidden="true"
-                className="absolute pointer-events-none will-change-transform"
-                style={{
-                  left: s.left,
-                  top: s.top,
-                  width: s.width,
-                  height: s.height,
-                  zIndex: 0,
-                  opacity: o,
-                  transform: `translateY(${(1 - o) * 40}px) scaleY(${0.92 + 0.08 * o})`,
-                  transformOrigin: "50% 100%",
-                  borderRadius: `${r}px ${r}px 0 0`,
-                  background: `linear-gradient(180deg, ${g.tint[0]} 0%, ${g.tint[1]} 100%)`,
-                }}
-              >
-                {/* fine rose-gold inner hairline */}
-                <div
-                  className="absolute border border-b-0 border-brand-rose-gold/70"
-                  style={{ top: L.mobile ? 5 : 8, left: L.mobile ? 5 : 8, right: L.mobile ? 5 : 8, bottom: 0, borderRadius: `${r}px ${r}px 0 0` }}
-                />
-              </div>
-            );
-          })}
-
-          {/* ---------- The four guests ---------- */}
-          {GUESTS.map((g, i) => {
-            /* a gentle cascade: each guest starts a beat after the one before */
+            /* a gentle cascade: each portrait starts a beat after the one before */
             const k = sine(clamp((t - i * 0.04) / 0.88));
+            const P0 = L.pa[i];
+            const P1 = L.arch[i];
+            const left = lerp(P0.left, P1.left, k);
+            const top = lerp(P0.top, P1.top, k);
+            const width = lerp(P0.width, P1.width, k);
+            const height = lerp(P0.height, P1.height, k);
+            const r = lerp(2, width / 2, k); // square editorial panel → arch
             const A = L.a[i];
             const B = L.b[i];
             const base = A.h;
             const cx = lerp(A.cx, B.cx, k);
             const by = lerp(A.by, B.by, k);
-            const s = lerp(1, B.h / base, k);
+            const sc = lerp(1, B.h / base, k);
             const w = base * g.ar;
-            const z = k < 0.5 ? L.za[i] : 1;
+            const mask = `${footMask(k)}, ${sideMask(ARCH_FADE * k)}`;
+            const edge = L.mobile ? 5 : 8;
+            const shown = i === 3 ? 1 : clamp(k * 5); // the three behind the portrait appear as they leave it
             return (
               <div
                 key={g.key}
                 className="absolute left-0 top-0 will-change-transform"
-                style={{
-                  width: w,
-                  height: base,
-                  transform: `translate3d(${cx - w / 2}px, ${by - base}px, 0) scale(${s})`,
-                  transformOrigin: "50% 100%",
-                  zIndex: z,
-                }}
+                style={{ width, height, opacity: shown, zIndex: i === 3 ? 1 : 0, transform: `translate3d(${left}px, ${top}px, 0)` }}
               >
                 <div
-                  className="relative w-full h-full hero-rise"
+                  className={`absolute inset-0 overflow-hidden hero-rise ${g.ground}`}
                   style={{
                     animationDelay: `${250 + i * 110}ms`,
-                    maskImage: "linear-gradient(to bottom, #000 70%, transparent 98%)",
-                    WebkitMaskImage: "linear-gradient(to bottom, #000 70%, transparent 98%)",
+                    borderRadius: `${r}px ${r}px 0 0`,
                   }}
                 >
-                  <Image src={g.src} alt={g.alt} fill priority sizes="(max-width: 1024px) 50vw, 30vw" className="object-contain object-bottom" />
+                  <div
+                    className="absolute left-0 top-0 will-change-transform"
+                    style={{
+                      width: w,
+                      height: base,
+                      transform: `translate3d(${cx - w / 2 - left}px, ${by - base - top}px, 0) scale(${sc})`,
+                      transformOrigin: "50% 100%",
+                      maskImage: mask,
+                      WebkitMaskImage: mask,
+                      maskComposite: "intersect",
+                      WebkitMaskComposite: "source-in",
+                    }}
+                  >
+                    <Image src={g.src} alt={g.alt} fill priority sizes="(max-width: 1024px) 60vw, 34vw" className="object-contain object-bottom" />
+                  </div>
+                  {/* fine ivory inner hairline, drawn in as the arch forms */}
+                  <div
+                    aria-hidden="true"
+                    className="absolute border border-b-0 border-brand-ivory/70 pointer-events-none"
+                    style={{ top: edge, left: edge, right: edge, bottom: 0, borderRadius: `${r}px ${r}px 0 0`, opacity: clamp((k - 0.35) / 0.5) }}
+                  />
                 </div>
               </div>
             );
@@ -504,63 +457,78 @@ export default function HomeHero({ onBook }: { onBook: () => void }) {
                 }}
                 aria-hidden={o < 0.5}
               >
-                <span className="font-brand-eyebrow text-[10px] lg:text-brand-eyebrow uppercase text-brand-wine-60 tabular-nums">{g.index}</span>
+                <span className="font-brand-eyebrow text-[11px] lg:text-brand-eyebrow uppercase text-brand-wine-80 tabular-nums">{g.index}</span>
                 <h3 className="mt-0.5 lg:mt-1 font-brand-display text-brand-mulberry-wine text-[19px] lg:text-[24px] xl:text-[27px] leading-[1.15]">{g.title}</h3>
-                {!L.mobile && <p className="mt-2 font-brand-body font-light text-[14px] leading-[1.65] text-brand-on-surface-variant">{g.copy}</p>}
+                {!L.mobile && <p className="mt-2 font-brand-body text-[15px] leading-[1.6] text-brand-on-surface-variant">{g.copy}</p>}
                 <a
                   href="/services"
-                  className="group mt-1 lg:mt-3 inline-flex items-center gap-2 font-brand-label text-[11px] lg:text-brand-label-md uppercase tracking-[0.14em] text-brand-mulberry-wine"
+                  className="group mt-1 lg:mt-3 inline-flex items-center gap-2 font-brand-label text-[11px] lg:text-brand-label-md uppercase text-brand-mulberry-wine"
                 >
                   <span className="link-line pb-0.5">Explore</span>
-                  <svg viewBox="0 0 24 24" className="w-3.5 h-3.5 transition-transform duration-500 group-hover:translate-x-1" fill="none" stroke="currentColor" strokeWidth="1.2" aria-hidden="true">
-                    <path d="M4 12h16M14 6l6 6-6 6" />
-                  </svg>
+                  <ArrowRight className="w-3.5 h-3.5" strokeWidth={HAIRLINE} aria-hidden="true" />
                 </a>
               </div>
             );
           })}
         </div>
 
-        {/* ---------- Stage-0 tagline + actions ----------
-            Phones: one left-aligned column. Laptops: headline left, copy + actions right. */}
+        {/* ---------- Stage-0 headline + actions ----------
+            Phones: a block under the portrait. Laptops: a column beside it, centred on its height. */}
         <div
-          className="absolute inset-x-0 bottom-0 z-10 pt-12 bg-gradient-to-t from-white via-white/95 to-white/0"
+          className="absolute inset-x-0 bottom-0 z-10 pt-12 bg-gradient-to-t from-brand-surface via-brand-surface/95 to-brand-surface/0 lg:top-[128px] lg:bottom-[112px] lg:pt-0 lg:bg-none"
           style={{ opacity: 1 - introOut, transform: `translateY(${introOut * -30}px)`, pointerEvents: introOut > 0.5 ? "none" : "auto" }}
         >
-          <div ref={bandRef} className="max-w-[1280px] mx-auto px-5 lg:px-12 pb-8 lg:pb-12 flex flex-col lg:flex-row lg:items-end lg:justify-between gap-5 lg:gap-12">
-            <div className="hero-rise" style={{ animationDelay: "700ms" }}>
-              <span className="flex items-center gap-3 font-brand-eyebrow text-[10px] sm:text-brand-eyebrow max-sm:tracking-[0.2em] uppercase text-brand-on-surface-variant whitespace-nowrap">
-                <span className="block h-px w-8 bg-brand-rose-gold" aria-hidden="true" />
-                Luxury Hair &amp; Beauty · Bodakdev
-              </span>
-              <h1 className="mt-3 lg:mt-4 font-brand-display text-brand-mulberry-wine text-[29px] sm:text-[38px] lg:text-[46px] leading-[1.08] tracking-[-0.01em] text-balance">
-                A premium salon experience,
-                <br className="hidden sm:block" /> crafted for every you.
-              </h1>
-            </div>
-            <div className="flex flex-col gap-5 lg:max-w-[460px] hero-rise" style={{ animationDelay: "850ms", paddingRight: L.bandPadR }}>
-              <p className="hidden sm:block font-brand-body font-light text-[15px] leading-[1.7] text-brand-on-surface-variant">
-                Hair, skin, bridal and grooming by Bodakdev&rsquo;s most thoughtful artists &mdash; unhurried, precise and entirely yours.
-              </p>
-              <div className="flex flex-wrap items-center gap-x-7 gap-y-3">
-                <button
-                  type="button"
-                  onClick={onBook}
-                  className="inline-flex items-center justify-center rounded-[1px] bg-brand-mulberry-wine text-brand-champagne-blush hover:bg-brand-wine-80 transition-colors duration-500 font-brand-label text-brand-label-lg uppercase px-7 lg:px-9 py-4 lg:py-[18px] cursor-pointer"
-                >
-                  Book a Visit
-                </button>
-                <button
-                  type="button"
-                  onClick={() => glideRef.current(1)}
-                  className="group inline-flex items-center gap-3 font-brand-label text-brand-label-lg uppercase text-brand-mulberry-wine cursor-pointer"
-                >
-                  <span className="link-line pb-1">Meet our crafts</span>
-                  <svg viewBox="0 0 24 24" className="w-4 h-4 transition-transform duration-500 group-hover:translate-y-1" fill="none" stroke="currentColor" strokeWidth="1.2" aria-hidden="true">
-                    <path d="M12 4v16M6 14l6 6 6-6" />
-                  </svg>
-                </button>
+          <div ref={bandRef} className="max-w-[1280px] mx-auto px-5 lg:px-12 pb-8 lg:pb-0 lg:h-full lg:flex lg:items-center">
+            <div className="lg:w-[54%]">
+              <div className="hero-rise" style={{ animationDelay: "150ms" }}>
+                <span className="flex items-center gap-3 font-brand-eyebrow text-[11px] sm:text-brand-eyebrow max-sm:tracking-[0.16em] uppercase text-brand-on-surface-variant whitespace-nowrap">
+                  <span className="block h-px w-8 bg-brand-eucalyptus" aria-hidden="true" />
+                  Luxury Hair &amp; Beauty · Bodakdev
+                </span>
+                <h1 className="mt-3 lg:mt-6 font-brand-display text-brand-mulberry-wine text-[30px] sm:text-[40px] lg:text-[clamp(40px,min(4.5vw,8.4svh),70px)] leading-[1.06] tracking-[-0.01em] text-balance">
+                  A premium salon experience, crafted for every you.
+                </h1>
               </div>
+              <div className="mt-5 lg:mt-8 hero-rise" style={{ animationDelay: "350ms" }}>
+                <p className="hidden sm:block max-w-[460px] font-brand-body text-[16px] lg:text-[17px] leading-[1.7] text-brand-on-surface-variant">
+                  Hair, skin, bridal and grooming by Bodakdev&rsquo;s most thoughtful artists &mdash; unhurried, precise and entirely yours.
+                </p>
+                <div className="sm:mt-7 lg:mt-9 flex flex-wrap items-center gap-x-7 gap-y-3">
+                  <button
+                    type="button"
+                    onClick={onBook}
+                    className="btn-sweep inline-flex items-center justify-center rounded-[1px] bg-brand-mulberry-wine text-brand-champagne-blush font-brand-label text-brand-label-lg uppercase px-7 lg:px-9 py-4 lg:py-[18px] cursor-pointer"
+                  >
+                    Book a Visit
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => glideRef.current(1)}
+                    className="group inline-flex items-center gap-3 font-brand-label text-brand-label-lg uppercase text-brand-mulberry-wine cursor-pointer"
+                  >
+                    <span className="link-line pb-1">Meet our crafts</span>
+                    <ArrowDown className="w-4 h-4" strokeWidth={HAIRLINE} aria-hidden="true" />
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* ---------- Stage-0 craft index: one quiet line under the spread (laptops) ---------- */}
+        <div
+          aria-hidden="true"
+          className="hidden lg:block absolute inset-x-0 bottom-9 pointer-events-none"
+          style={{ opacity: 1 - introOut }}
+        >
+          <div className="max-w-[1280px] mx-auto px-12">
+            <div className="hero-rise flex items-center justify-between border-t border-brand-mulberry-wine/15 pt-4 pr-24 xl:pr-0" style={{ animationDelay: "550ms" }}>
+              {GUESTS.map((g) => (
+                <span key={g.key} className="font-brand-label text-[11px] tracking-[0.16em] uppercase text-brand-on-surface-variant">
+                  <span className="mr-3 text-brand-wine-80 tabular-nums">{g.index}</span>
+                  {g.title}
+                </span>
+              ))}
             </div>
           </div>
         </div>

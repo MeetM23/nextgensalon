@@ -1,72 +1,71 @@
 @import "tailwindcss";
 
 /*
- * NextGen Salon brand tokens — Brand Guidelines, Edition 01 · 2026.
+ * NextGen Salon design system.
  *
- * Colour: Mulberry Wine + Champagne Blush carry the layout (60 / 28),
- * Rose Gold (12) is the jewel: fine rules, icons, logo, small highlights.
- * Never set Rose Gold text on Champagne Blush or white (1.5 : 1) — lines only.
+ * Colour — four colours, never equally loud (targets, not quotas):
+ *   65%  Warm Ivory         pages, large surfaces, negative space
+ *   15%  Mulberry Wine      headings, text, primary buttons, selected states, one dark scene
+ *   15%  Champagne Blush    one or two sections per page, soft cards, picture grounds,
+ *                           and the light type on Wine
+ *    5%  Muted Eucalyptus   the complement of Wine: eyebrow rules, counters, progress,
+ *                           small labels on Wine. Never text on a light ground (1.9 : 1),
+ *                           never a fill for empty space
+ * Everything else is a tint of Wine (brand guidelines, p. 9): quieter text, hairlines, hover.
+ * Rose Gold lives only inside the logo artwork.
  */
 @theme {
   /* Core palette */
-  --color-brand-mulberry-wine: #5f2c2e; /* Accent · headings, buttons, key marks (10%) */
-  --color-brand-rose-gold: #ecb39b; /* Accent · lines, logo, highlights */
-  --color-brand-champagne-blush: #fee6d4; /* Secondary · feature surfaces (30%) */
-  --color-brand-ivory: #fdf8f4; /* Base · warm alternate surface (60% with white) */
+  --color-brand-ivory: #f8f6f2;
+  --color-brand-mulberry-wine: #5f2c2e;
+  --color-brand-champagne-blush: #fee6d4;
+  --color-brand-eucalyptus: #a8b8ae;
 
-  /* Tints of Mulberry Wine (100 · 80 · 60 · 40 · 20) */
+  /* Tint of Wine: numerals, resting names, placeholders; hover on Wine (>= 4.5 : 1
+     as text on Ivory and Blush, and under Blush type) */
   --color-brand-wine-80: #7f5658;
-  --color-brand-wine-60: #9f8082;
-  --color-brand-wine-40: #bfabab;
-  --color-brand-wine-20: #dfd5d5;
 
   /* Semantic aliases */
-  --color-brand-surface: #ffffff;
-  --color-brand-on-surface: #5f2c2e;
-  --color-brand-on-surface-variant: #7f5658;
-  --color-brand-outline-variant: #ecb39b;
+  --color-brand-surface: var(--color-brand-ivory);
+  --color-brand-on-surface: var(--color-brand-mulberry-wine);
+  --color-brand-on-surface-variant: #714446; /* body copy: Wine at 88% */
 
-  /* Typefaces: Belgiano (headings & display), Josefin Sans (eyebrows,
-     labels, captions — always tracked), Lato (body, interface, buttons) */
+  /* Typefaces: Belgiano (display & headings), Josefin Sans (short labels),
+     Lato (body, interface, buttons) */
   --font-brand-display: var(--font-belgiano), serif;
   --font-brand-headline: var(--font-belgiano), serif;
   --font-brand-eyebrow: var(--font-josefin-sans), sans-serif;
   --font-brand-body: var(--font-lato), sans-serif;
   --font-brand-label: var(--font-lato), sans-serif;
 
-  /* Display · Belgiano 36–64 */
   --text-brand-display: 60px;
-  --text-brand-display--line-height: 1.08;
-  --text-brand-display--letter-spacing: -0.01em;
+  --text-brand-display--line-height: 1.06;
+  --text-brand-display--letter-spacing: -0.015em;
   --text-brand-display--font-weight: 400;
 
-  /* Heading · Belgiano 20–32 */
   --text-brand-heading: 32px;
   --text-brand-heading--line-height: 1.2;
   --text-brand-heading--font-weight: 400;
 
-  /* Eyebrow · Josefin Sans, tracking +300 */
+  /* Labels are tracked, but only as far as they stay easy to read */
   --text-brand-eyebrow: 12px;
   --text-brand-eyebrow--line-height: 16px;
-  --text-brand-eyebrow--letter-spacing: 0.3em;
+  --text-brand-eyebrow--letter-spacing: 0.2em;
   --text-brand-eyebrow--font-weight: 400;
 
-  /* Short Josefin labels (nav, form labels, captions) · tracking +300 */
-  --text-brand-label-md: 11px;
+  --text-brand-label-md: 12px;
   --text-brand-label-md--line-height: 16px;
-  --text-brand-label-md--letter-spacing: 0.3em;
+  --text-brand-label-md--letter-spacing: 0.16em;
   --text-brand-label-md--font-weight: 400;
 
-  /* Button · Lato Bold, caps, tracking +200 */
   --text-brand-label-lg: 12px;
   --text-brand-label-lg--line-height: 16px;
-  --text-brand-label-lg--letter-spacing: 0.2em;
+  --text-brand-label-lg--letter-spacing: 0.16em;
   --text-brand-label-lg--font-weight: 700;
 
-  /* Body · Lato Light, 1.7 line height */
   --text-brand-body: 16px;
   --text-brand-body--line-height: 1.7;
-  --text-brand-body--font-weight: 300;
+  --text-brand-body--font-weight: 400;
 
   --spacing-section: 96px;
 
@@ -75,6 +74,12 @@
 
 html {
   scroll-behavior: smooth;
+  background: var(--color-brand-surface);
+}
+
+/* A full page load between Home / Services and the inner pages crossfades too */
+@view-transition {
+  navigation: auto;
 }
 
 @utility duration-surface-enter {
@@ -86,8 +91,11 @@ html {
   --ease-silk: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-/* Scroll reveal — pure CSS, scroll-driven. Browsers without support simply
-   show the content, so nothing can ever get stuck invisible. */
+/* Everything scroll-linked below is pure CSS on the compositor. Browsers without
+   scroll-driven animation simply show the finished state, so nothing can get
+   stuck invisible. */
+
+/* Scroll reveal */
 @keyframes reveal-up {
   from {
     opacity: 0;
@@ -98,11 +106,138 @@ html {
     transform: none;
   }
 }
+
+/* Image reveal: the frame opens upward, like a blind */
+@keyframes unveil {
+  from {
+    clip-path: inset(18% 0 0 0);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+
+/* Camera: a slow vertical pan inside a fixed frame (the picture is held slightly
+   larger than its frame so the pan never shows an edge) */
+@keyframes pan {
+  from {
+    transform: translate3d(0, -6%, 0) scale(1.14);
+  }
+  to {
+    transform: translate3d(0, 6%, 0) scale(1.14);
+  }
+}
+
+/* Camera: a dolly-out — the picture settles back as its frame opens */
+@keyframes dolly {
+  from {
+    transform: scale(1.24);
+  }
+  to {
+    transform: scale(1);
+  }
+}
+@keyframes scene-open {
+  from {
+    clip-path: inset(9% 13% 0 13%);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+
+/* Depth: layers of one composition travel at different rates */
+@keyframes depth {
+  from {
+    translate: 0 var(--depth, 40px);
+  }
+  to {
+    translate: 0 calc(var(--depth, 40px) * -1);
+  }
+}
+
+/* A row that drifts sideways as the page moves */
+@keyframes drift-x {
+  from {
+    translate: var(--drift, 6%) 0;
+  }
+  to {
+    translate: calc(var(--drift, 6%) * -1) 0;
+  }
+}
+
 @supports (animation-timeline: view()) {
   .reveal {
     animation: reveal-up linear both;
     animation-timeline: view();
     animation-range: entry 5% entry 60%;
+  }
+  .unveil {
+    animation: unveil linear both;
+    animation-timeline: view();
+    animation-range: entry 0% entry 90%;
+  }
+  .pan {
+    animation: pan linear both;
+    animation-timeline: view();
+    animation-range: cover;
+  }
+  .scene-open {
+    animation: scene-open linear both;
+    animation-timeline: view();
+    animation-range: entry 0% cover 42%;
+  }
+  .dolly {
+    animation: dolly linear both;
+    animation-timeline: view();
+    animation-range: entry 0% cover 55%;
+  }
+  .depth {
+    animation: depth linear both;
+    animation-timeline: view();
+    animation-range: cover;
+  }
+  .drift-x {
+    animation: drift-x linear both;
+    animation-timeline: view();
+    animation-range: cover;
+  }
+}
+
+/* ---------- Headings that arrive a word at a time, from behind a mask ---------- */
+.rise {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: bottom;
+  /* room for descenders inside the mask */
+  padding-bottom: 0.16em;
+  margin-bottom: -0.16em;
+}
+.rise > span {
+  display: inline-block;
+}
+@keyframes word-up {
+  from {
+    transform: translate3d(0, 108%, 0);
+  }
+  to {
+    transform: none;
+  }
+}
+/* on load (page heroes) */
+.rise-load .rise > span {
+  animation: word-up 1.15s var(--ease-silk) both;
+  animation-delay: calc(var(--rise-delay, 80ms) + var(--i, 0) * 65ms);
+}
+/* on scroll: every word follows its heading's journey up the screen */
+@supports (animation-timeline: view()) {
+  .rise-view {
+    view-timeline-name: --rise;
+  }
+  .rise-view .rise > span {
+    animation: word-up var(--ease-silk) both;
+    animation-timeline: --rise;
+    animation-range: cover calc(2% + var(--i, 0) * 1.1%) cover calc(24% + var(--i, 0) * 1.1%);
   }
 }
 
@@ -121,6 +256,47 @@ html {
   animation: rise 1.2s var(--ease-silk) both;
 }
 
+/* A picture that opens on load: the frame wipes up while the image settles */
+@keyframes frame-in {
+  from {
+    clip-path: inset(100% 0 0 0);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+@keyframes settle {
+  from {
+    scale: 1.18;
+  }
+  to {
+    scale: 1;
+  }
+}
+.frame-in {
+  animation: frame-in 1.4s var(--ease-silk) both;
+  animation-delay: var(--frame-delay, 150ms);
+}
+.frame-in .settle {
+  animation: settle 2.2s var(--ease-silk) both;
+  animation-delay: var(--frame-delay, 150ms);
+}
+
+/* A hairline that draws itself */
+@keyframes draw-x {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+.draw-x {
+  transform-origin: left;
+  animation: draw-x 1.4s var(--ease-silk) both;
+  animation-delay: var(--frame-delay, 300ms);
+}
+
 /* Slow zoom on the active hero slide */
 @keyframes ken-burns {
   from {
@@ -134,7 +310,7 @@ html {
   animation: ken-burns 9s ease-out both;
 }
 
-/* Hero autoplay progress hairline */
+/* Autoplay progress hairline */
 @keyframes progress {
   from {
     transform: scaleX(0);
@@ -148,7 +324,7 @@ html {
   animation: progress 7s linear both;
 }
 
-/* Fade for testimonial swaps */
+/* Fade for content swaps */
 @keyframes fade-in {
   from {
     opacity: 0;
@@ -196,8 +372,33 @@ html {
   transition: background-size 0.5s var(--ease-silk);
 }
 .link-line:hover,
-.link-line:focus-visible {
+.link-line:focus-visible,
+a:hover > .link-line,
+button:hover > .link-line,
+a:focus-visible > .link-line,
+button:focus-visible > .link-line,
+.link-line-on {
   background-size: 100% 1px;
+}
+
+/* Buttons: the fill rises from the lower edge instead of snapping colour */
+.btn-sweep {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+}
+.btn-sweep::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--sweep, var(--color-brand-wine-80));
+  transform: translateY(101%);
+  transition: transform 0.6s var(--ease-silk);
+}
+.btn-sweep:hover::before,
+.btn-sweep:focus-visible::before {
+  transform: none;
 }
 
 /* Native select: remove default chrome, keep an elegant caret */
@@ -208,18 +409,120 @@ html {
   background-position: right 2px center;
 }
 
+/* ---------- Page change (inner pages): a short crossfade of the page body ---------- */
+::view-transition-old(.page-fade) {
+  animation-duration: 180ms;
+}
+::view-transition-new(.page-fade) {
+  animation-duration: 320ms;
+}
+/* The page underneath stays clickable while it fades */
+::view-transition {
+  pointer-events: none;
+}
+
+/* ---------- Full-screen native dialogs (menu, lightbox) ---------- */
+.site-dialog {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.site-dialog[open] {
+  animation: backdrop-in 0.35s ease-out both;
+}
+html:has(.site-dialog[open]) {
+  overflow: hidden;
+}
+.site-dialog :focus-visible {
+  outline: 1px solid currentColor;
+  outline-offset: 2px;
+}
+
+/* ---------- Pointer label: names what a click or drag will do ---------- */
+.cursor-label {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 70;
+  width: 84px;
+  height: 84px;
+  margin: -42px 0 0 -42px;
+  border-radius: 9999px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  background: var(--color-brand-mulberry-wine);
+  color: var(--color-brand-champagne-blush);
+  opacity: 0;
+  scale: 0.3;
+  transition:
+    opacity 0.35s ease-out,
+    scale 0.5s var(--ease-silk);
+  will-change: transform;
+}
+.cursor-label[data-on="true"] {
+  opacity: 1;
+  scale: 1;
+}
+
+/* Gallery mosaic: square units, so every tile keeps its proportions */
+@media (min-width: 1024px) {
+  .mosaic {
+    --gap: 16px;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    grid-auto-rows: calc((min(100vw, 1280px) - 96px - 11 * var(--gap)) / 12);
+    gap: var(--gap);
+  }
+}
+
+/* The map, toned to sit with the palette instead of against it */
+.map-tone {
+  filter: grayscale(0.85) sepia(0.12) contrast(0.95);
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
   }
   .reveal,
+  .unveil,
+  .pan,
+  .scene-open,
+  .dolly,
+  .depth,
+  .drift-x,
+  .rise > span,
   .hero-rise,
+  .frame-in,
+  .frame-in .settle,
+  .draw-x,
   .ken-burns,
   .hero-progress,
   .fade-swap,
   .drawer-panel,
-  .drawer-backdrop {
-    animation: none;
+  .drawer-backdrop,
+  .site-dialog[open] {
+    animation: none !important;
+  }
+  .btn-sweep::before {
+    transition: none;
+  }
+  .cursor-label {
+    display: none;
+  }
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
   }
 }
 

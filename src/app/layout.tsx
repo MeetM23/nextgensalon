@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Josefin_Sans } from "next/font/google";
 import localFont from "next/font/local";
+import CursorLabel from "@/components/site/CursorLabel";
 import "./globals.css";
 
 // Brand typefaces (Brand Guidelines p.10–12)
@@ -39,8 +40,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       lang="en"
       className={`${belgiano.variable} ${josefinSans.variable} ${lato.variable}`}
     >
-      <body className="bg-brand-surface text-brand-on-surface font-brand-body antialiased selection:bg-brand-champagne-blush selection:text-brand-mulberry-wine">
+      <body className="bg-brand-surface text-brand-on-surface font-brand-body antialiased selection:bg-brand-eucalyptus selection:text-brand-mulberry-wine">
         {children}
+        <CursorLabel />
       </body>
     </html>
   );

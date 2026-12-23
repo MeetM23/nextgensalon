@@ -1,19 +1,25 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useState, type ReactNode } from "react";
+import Link from "next/link";
+import { useEffect, useState, type Ref } from "react";
+import { ArrowLeft as PArrowLeft, ArrowRight as PArrowRight, HAIRLINE, X, useIconPress, type IconHandle } from "@/components/icons";
 import HomeHero from "@/components/HomeHero";
 import ScrollHero from "@/components/ScrollHero";
 import TreatmentMenu, { TREATMENTS, WhatsAppIcon, enquiryMessage, formatDuration, whatsappLink } from "@/components/TreatmentMenu";
+import FloatingWhatsApp from "@/components/site/FloatingWhatsApp";
+import SiteFooter from "@/components/site/SiteFooter";
+import SiteHeader from "@/components/site/SiteHeader";
+import { PHONE_DISPLAY, PHONE_HREF, WHATSAPP_HREF } from "@/components/site/data";
+import { BODY, BTN_GHOST, BTN_BLUSH, BTN_WINE, CONTAINER, DISPLAY, Eyebrow, FIELD, FIELD_LABEL, H2, H3, HAIR, Heading, LABEL, LEAD, SECTION, TEXT_LINK } from "@/components/site/ui";
 
 /* ===========================================================================
- * NextGen Salon — editorial landing page.
- * Built on the Brand Guidelines (Edition 01 · 2026):
- *  · Mulberry Wine + Champagne Blush carry the page; Rose Gold is the jewel
- *    (hairlines, small marks, buttons on wine). Never Rose Gold text on light.
- *  · Belgiano for display/headings (single regular weight, never faux bold or
- *    italic), Josefin Sans for widely tracked labels, Lato for body & buttons.
- *  · The logo only ever sits on flat Wine, at ≥120px wide with clear space.
+ * NextGen Salon — Home and Services.
+ * Ivory paper, Wine ink: most sections sit on Ivory, one or two on Blush, and
+ * Home holds exactly one dark Wine scene (the guest voices) before the footer.
+ * Eucalyptus is only ever a small detail.
+ * Motion: the two pinned heroes carry the page; below them, pictures pan and
+ * open with the scroll and headings arrive a word at a time (globals.css).
  * ========================================================================= */
 
 type ServiceOption =
@@ -22,36 +28,7 @@ type ServiceOption =
   | "Nail Art & Extensions"
   | "Bridal & Occasion Makeup";
 
-const PHONE_DISPLAY = "+91 8141 388 388";
-const PHONE_HREF = "tel:+918141388388";
-const WHATSAPP_HREF = "https://wa.me/918141388388";
 const MAPS_HREF = "https://maps.google.com/?q=NextGen+Salon+Bodakdev+Ahmedabad+380054";
-
-/* ---------- Shared class recipes ---------- */
-const CONTAINER = "max-w-[1280px] mx-auto px-6 md:px-12";
-const EYEBROW = "font-brand-eyebrow text-brand-eyebrow uppercase";
-const LABEL = "font-brand-eyebrow text-brand-label-md uppercase";
-const DISPLAY = "font-brand-display font-normal leading-[1.1] tracking-[-0.01em]";
-const BODY = "font-brand-body font-light text-base leading-[1.75]";
-
-const BTN =
-  "group inline-flex items-center justify-center gap-3 rounded-[1px] font-brand-label text-brand-label-lg uppercase transition-colors duration-500 cursor-pointer whitespace-nowrap focus-visible:outline focus-visible:outline-1 focus-visible:outline-offset-4";
-const BTN_ROSE = `${BTN} bg-brand-rose-gold text-brand-mulberry-wine hover:bg-brand-champagne-blush focus-visible:outline-brand-rose-gold`;
-const BTN_WINE = `${BTN} bg-brand-mulberry-wine text-brand-champagne-blush hover:bg-brand-wine-80 focus-visible:outline-brand-mulberry-wine`;
-const BTN_GHOST_DARK = `${BTN} border border-brand-mulberry-wine/40 text-brand-mulberry-wine hover:bg-brand-mulberry-wine hover:border-brand-mulberry-wine hover:text-brand-champagne-blush focus-visible:outline-brand-mulberry-wine`;
-
-const FIELD =
-  "w-full bg-transparent border-0 border-b border-brand-mulberry-wine/25 rounded-none px-0 py-3 font-brand-body text-base text-brand-mulberry-wine placeholder:text-brand-wine-60 focus:border-brand-mulberry-wine focus:outline-none focus:ring-0 transition-colors";
-const FIELD_LABEL = `${LABEL} block text-brand-on-surface-variant`;
-
-/* ---------- Content ---------- */
-const NAV = [
-  { href: "/services", label: "Services" },
-  { href: "#story", label: "Our Story" },
-  { href: "#artists", label: "Artists" },
-  { href: "#gallery", label: "Gallery" },
-  { href: "#visit", label: "Visit" },
-];
 
 const SERVICE_OPTIONS: ServiceOption[] = [
   "Haircuts & Styling",
@@ -62,56 +39,23 @@ const SERVICE_OPTIONS: ServiceOption[] = [
 
 /* Achievements strip — placeholder figures, confirm before launch */
 const STATS = [
-  { label: "Guest rating", value: "4.5★", note: "Loved across Bodakdev" },
-  { label: "For Women & Men", value: "Unisex", note: "Bespoke craft for every guest" },
-  { label: "Under One Roof", value: "4 Crafts", note: "Hair · Skin · Makeup · Nails" },
-  { label: "Risk-free Promise", value: "24 h", note: "Free reschedule, no questions" },
+  { label: "Guest rating", value: "4.5★" },
+  { label: "For Women & Men", value: "Unisex" },
+  { label: "Under One Roof", value: "4 Crafts" },
+  { label: "Risk-free Promise", value: "24 h" },
 ];
 
 /* The NextGen Difference — one short line each, so the section scans at a glance */
 const PILLARS = [
-  {
-    title: "Tailored to you",
-    copy: "Cuts mapped to your face shape and natural growth.",
-    icon: (
-      <>
-        <circle cx="12" cy="12" r="8.5" />
-        <path d="M12 3.5v3M12 17.5v3M3.5 12h3M17.5 12h3M9.5 14.5l1.5-4 4-1.5-1.5 4z" />
-      </>
-    ),
-  },
-  {
-    title: "Botanical care",
-    copy: "Ammonia-free colour that leaves hair stronger.",
-    icon: <path d="M5 19c0-8 5-13 14-14-1 9-6 14-14 14zm0 0 7-7" />,
-  },
-  {
-    title: "For women & men",
-    copy: "Editorial artistry and precise grooming, one calm studio.",
-    icon: (
-      <>
-        <circle cx="9" cy="9" r="3.5" />
-        <circle cx="16.5" cy="10.5" r="2.8" />
-        <path d="M3 20c.6-3.6 3-5.5 6-5.5s5.4 1.9 6 5.5M14.5 15.2c2.8-.4 5.6 1.2 6.5 4.8" />
-      </>
-    ),
-  },
-  {
-    title: "Never rushed",
-    copy: "One artist, one guest, a free consultation every time.",
-    icon: (
-      <>
-        <circle cx="12" cy="12" r="8.5" />
-        <path d="M12 7.5V12l3 2" />
-      </>
-    ),
-  },
+  { title: "Tailored to you", copy: "Cuts mapped to your face shape and natural growth." },
+  { title: "Botanical care", copy: "Ammonia-free colour that leaves hair stronger." },
+  { title: "For women & men", copy: "Editorial artistry and precise grooming, one calm studio." },
+  { title: "Never rushed", copy: "One artist, one guest, a free consultation every time." },
 ];
 
 const ARTISTS = [
   {
     name: "Ananya Desai",
-    first: "Ananya",
     role: "Creative Director",
     specialty: "Precision cuts & dimensional colour",
     note: "Architectural cuts, balayage and colour correction.",
@@ -121,7 +65,6 @@ const ARTISTS = [
   },
   {
     name: "Rohan Mehta",
-    first: "Rohan",
     role: "Senior Style Director",
     specialty: "Men's grooming & texture",
     note: "Tailored men's cuts, beard sculpting and scalp rituals.",
@@ -131,7 +74,6 @@ const ARTISTS = [
   },
   {
     name: "Meera Kapoor",
-    first: "Meera",
     role: "Bridal & Beauty Artist",
     specialty: "HD makeup & skin prep",
     note: "Bridal trials, skin-true HD makeup and sculptural updos.",
@@ -172,67 +114,55 @@ const REVIEWS = [
   },
 ];
 
-/* Lookbook — every look can be enquired about on WhatsApp */
+/* Lookbook — every look can be enquired about on WhatsApp. `step` staggers the
+   row and `depth` is how far each picture travels against the scroll. */
 const LOOKBOOK = [
-  { src: "/images/look-hair.jpg", tag: "Women · Cut & Styling", title: "Soft Cashmere Waves" },
-  { src: "/images/photo-hair.jpg", tag: "Women · Gloss & Tone", title: "High-Gloss Long Layers" },
-  { src: "/images/look-bridal.jpg", tag: "Women · Bridal", title: "Pearl Bridal Glow" },
-  { src: "/images/proto-nails.jpg", tag: "Women · Nail Art", title: "Blush Gel Finish" },
+  { src: "/images/look-hair.jpg", tag: "Women · Cut & Styling", title: "Soft Cashmere Waves", step: "", depth: "[--depth:10px] lg:[--depth:26px]" },
+  { src: "/images/photo-hair.jpg", tag: "Women · Gloss & Tone", title: "High-Gloss Long Layers", step: "mt-10 lg:mt-24", depth: "[--depth:22px] lg:[--depth:64px]" },
+  { src: "/images/look-bridal.jpg", tag: "Women · Bridal", title: "Pearl Bridal Glow", step: "lg:mt-8", depth: "[--depth:10px] lg:[--depth:38px]" },
+  { src: "/images/proto-nails.jpg", tag: "Women · Nail Art", title: "Blush Gel Finish", step: "mt-10 lg:mt-32", depth: "[--depth:22px] lg:[--depth:78px]" },
 ];
 
-/* ---------- Icons (hairline, to match the brand's fine rules) ---------- */
-function Icon({ children, className = "w-4 h-4" }: { children: ReactNode; className?: string }) {
-  return (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round" className={className} aria-hidden="true">
-      {children}
-    </svg>
-  );
-}
-const ArrowRight = ({ className }: { className?: string }) => (
-  <Icon className={className}>
-    <path d="M4 12h16M14 6l6 6-6 6" />
-  </Icon>
+/* Animated (PulsoIcon) — played by the parent control's hover / focus */
+type IconProps = { className?: string; ref?: Ref<IconHandle> };
+const ArrowRight = ({ className = "w-4 h-4", ref }: IconProps) => (
+  <PArrowRight ref={ref} className={className} strokeWidth={HAIRLINE} aria-hidden="true" />
 );
-const ArrowLeft = ({ className }: { className?: string }) => (
-  <Icon className={className}>
-    <path d="M20 12H4M10 6l-6 6 6 6" />
-  </Icon>
+const ArrowLeft = ({ className = "w-4 h-4", ref }: IconProps) => (
+  <PArrowLeft ref={ref} className={className} strokeWidth={HAIRLINE} aria-hidden="true" />
 );
-const CloseIcon = ({ className }: { className?: string }) => (
-  <Icon className={className}>
-    <path d="M5 5l14 14M19 5L5 19" />
-  </Icon>
+const CloseIcon = ({ className = "w-4 h-4" }: IconProps) => (
+  <X className={className} strokeWidth={HAIRLINE} aria-hidden="true" />
 );
 
-function Rule({ className = "w-10" }: { className?: string }) {
-  return <span className={`block h-px bg-brand-rose-gold ${className}`} aria-hidden="true" />;
-}
-
-function Eyebrow({ children, tone = "dark", center = false }: { children: ReactNode; tone?: "dark" | "light"; center?: boolean }) {
+/* Review carousel arrow: hover plays it, and every press replays it (touch included) */
+function ReviewNavButton({ label, dir, onStep }: { label: string; dir: -1 | 1; onStep: (dir: -1 | 1) => void }) {
+  const [iconRef, playIcon] = useIconPress();
+  const ArrowIcon = dir === 1 ? ArrowRight : ArrowLeft;
   return (
-    <div className={`flex items-center gap-4 ${center ? "justify-center" : ""}`}>
-      <Rule className="w-8" />
-      <span className={`${EYEBROW} whitespace-nowrap ${tone === "light" ? "text-brand-rose-gold" : "text-brand-on-surface-variant"}`}>
-        {children}
-      </span>
-      {center && <Rule className="w-8" />}
-    </div>
+    <button
+      type="button"
+      aria-label={label}
+      onClick={() => {
+        onStep(dir);
+        playIcon();
+      }}
+      className="w-12 h-12 rounded-full border border-brand-champagne-blush/50 text-brand-champagne-blush flex items-center justify-center hover:bg-brand-eucalyptus hover:border-brand-eucalyptus hover:text-brand-mulberry-wine transition-colors duration-500 cursor-pointer focus-visible:outline focus-visible:outline-1 focus-visible:outline-offset-4 focus-visible:outline-brand-champagne-blush"
+    >
+      <ArrowIcon ref={iconRef} />
+    </button>
   );
 }
+
+const pad = (n: number) => String(n).padStart(2, "0");
 
 /* ===========================================================================
  * Page
  * ========================================================================= */
 export default function SalonLanding({ page = "home" }: { page?: "home" | "services" }) {
   const isHome = page === "home";
-  /* on /services, links to home sections point back to the home page */
-  const links = NAV.map((l) => (isHome || !l.href.startsWith("#") ? l : { ...l, href: `/${l.href}` }));
   const [review, setReview] = useState(0);
   const [activeArtist, setActiveArtist] = useState(0);
-  const [scrolled, setScrolled] = useState(false);
-  /* header is transparent (wine on white) while the white hero stage sits beneath it */
-  const [overHero, setOverHero] = useState(true);
-  const [menuOpen, setMenuOpen] = useState(false);
 
   const [bookingOpen, setBookingOpen] = useState(false);
   const [bookingSubmitted, setBookingSubmitted] = useState(false);
@@ -255,42 +185,27 @@ export default function SalonLanding({ page = "home" }: { page?: "home" | "servi
     return () => window.clearTimeout(t);
   }, [review]);
 
-  /* Header state, Escape to close overlays */
+  /* Escape closes the booking drawer */
   useEffect(() => {
-    const onScroll = () => {
-      setScrolled(window.scrollY > 24);
-      const hero = document.querySelector("[data-hero]");
-      /* transparent only while the hero stage is pinned; solid Wine as soon as it starts to scroll away */
-      setOverHero(!!hero && hero.getBoundingClientRect().bottom >= window.innerHeight - 2);
-    };
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
-        setBookingOpen(false);
-        setMenuOpen(false);
-      }
+      if (e.key === "Escape") setBookingOpen(false);
     };
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("keydown", onKey);
-    return () => {
-      window.removeEventListener("scroll", onScroll);
-      window.removeEventListener("keydown", onKey);
-    };
+    return () => window.removeEventListener("keydown", onKey);
   }, []);
 
-  /* Lock page scroll behind overlays */
+  /* Lock page scroll behind the drawer */
   useEffect(() => {
-    document.body.style.overflow = bookingOpen || menuOpen ? "hidden" : "";
+    document.body.style.overflow = bookingOpen ? "hidden" : "";
     return () => {
       document.body.style.overflow = "";
     };
-  }, [bookingOpen, menuOpen]);
+  }, [bookingOpen]);
 
   const openBooking = (service: ServiceOption = "Haircuts & Styling", artist = "Any available artist") => {
     setSelectedService(service);
     setSelectedArtist(artist);
     setBookingSubmitted(false);
-    setMenuOpen(false);
     setBookingOpen(true);
   };
 
@@ -300,214 +215,114 @@ export default function SalonLanding({ page = "home" }: { page?: "home" | "servi
     openBooking();
   };
 
-  const pad = (n: number) => String(n).padStart(2, "0");
-  const light = overHero && !menuOpen;
-  /* Wine is the accent, not the surface: the bar is always light with Wine type */
-  const navTone = "text-brand-mulberry-wine hover:text-brand-wine-60";
-
   return (
     <div className="min-h-screen flex flex-col bg-brand-surface text-brand-on-surface font-brand-body">
-      {/* ================= HEADER ================= */}
-      {/* Transparent over the white hero; past it a frosted white bar. Wine type and the Wine
-          logo throughout — Wine is used as the accent, never as a large surface. */}
-      <header
-        className={`fixed top-0 inset-x-0 z-40 transition-[background-color,border-color] duration-500 border-b ${
-          light ? "bg-transparent border-transparent" : "bg-white/90 backdrop-blur-md border-brand-mulberry-wine/10"
-        }`}
-      >
-        <div className={`${CONTAINER} ${scrolled ? "h-[68px]" : "h-[108px]"} transition-[height] duration-500 grid grid-cols-[1fr_auto_1fr] items-center gap-6`}>
-          {/* Left: nav (desktop) / menu (mobile) */}
-          <div className="flex items-center">
-            <button
-              type="button"
-              onClick={() => setMenuOpen(true)}
-              className={`lg:hidden -ml-2 p-2 ${navTone} transition-colors cursor-pointer`}
-              aria-label="Open menu"
-            >
-              <Icon className="w-6 h-6">
-                <path d="M3 8h18M3 16h12" />
-              </Icon>
-            </button>
-            <nav aria-label="Primary" className="hidden lg:flex items-center gap-9">
-              {links.slice(0, 3).map((l) => (
-                <a key={l.href} href={l.href} className={`${LABEL} ${navTone} transition-colors duration-300 link-line pb-1`}>
-                  {l.label}
-                </a>
-              ))}
-            </nav>
-          </div>
-
-          {/* Centre: full logo (≥120px wide, clear space) at rest; the monogram — approved for
-              small spaces — once the header compacts on scroll. Wine artwork over the white hero. */}
-          <a href={isHome ? "#top" : "/"} className="relative w-[124px] h-full flex items-center justify-center" aria-label="NextGen Salon — back to top">
-            {[
-              { src: "/images/logo-wine.png", on: !scrolled },
-            ].map((l) => (
-              <Image key={l.src} src={l.src} alt={l.on ? "NextGen Salon" : ""} width={1600} height={1014} priority className={`absolute h-[78px] w-auto transition-all duration-500 ${l.on ? "opacity-100" : "opacity-0 scale-90"}`} />
-            ))}
-            {[
-              { src: "/images/monogram-wine.png", on: scrolled },
-            ].map((l) => (
-              <Image key={l.src} src={l.src} alt="" width={504} height={518} className={`absolute h-11 w-auto transition-all duration-500 ${l.on ? "opacity-100" : "opacity-0 scale-75"}`} />
-            ))}
-          </a>
-
-          {/* Right: nav + booking */}
-          <div className="flex items-center justify-end gap-9">
-            <nav aria-label="Secondary" className="hidden xl:flex items-center gap-9">
-              {links.slice(3).map((l) => (
-                <a key={l.href} href={l.href} className={`${LABEL} ${navTone} transition-colors duration-300 link-line pb-1`}>
-                  {l.label}
-                </a>
-              ))}
-            </nav>
-            <button type="button" onClick={() => openBooking()} className={`${BTN_WINE} px-4 sm:px-7 ${scrolled ? "py-3" : "py-3.5"}`}>
-              <span className="sm:hidden">Book</span>
-              <span className="hidden sm:inline">Book a Visit</span>
-            </button>
-          </div>
-        </div>
-      </header>
-
-      {/* ================= MOBILE MENU ================= */}
-      {menuOpen && (
-        <div className="fixed inset-0 z-50 bg-brand-ivory text-brand-mulberry-wine flex flex-col drawer-backdrop" role="dialog" aria-modal="true" aria-label="Menu">
-          <div className={`${CONTAINER} w-full h-[108px] flex items-center justify-between`}>
-            <Image src="/images/logo-wine.png" alt="NextGen Salon" width={1600} height={1014} className="h-[78px] w-auto" />
-            <button type="button" onClick={() => setMenuOpen(false)} aria-label="Close menu" className="p-2 -mr-2 hover:text-brand-wine-60 cursor-pointer">
-              <CloseIcon className="w-6 h-6" />
-            </button>
-          </div>
-          <nav className={`${CONTAINER} w-full flex-1 flex flex-col justify-center gap-2`} aria-label="Mobile">
-            {links.map((l, i) => (
-              <a
-                key={l.href}
-                href={l.href}
-                onClick={() => setMenuOpen(false)}
-                className="hero-rise flex items-baseline gap-5 py-3 border-b border-brand-mulberry-wine/10"
-                style={{ animationDelay: `${120 + i * 70}ms` }}
-              >
-                <span className={`${LABEL} text-brand-wine-60`}>{pad(i + 1)}</span>
-                <span className="font-brand-display text-[34px] leading-tight">{l.label}</span>
-              </a>
-            ))}
-          </nav>
-          <div className={`${CONTAINER} w-full pb-10 flex flex-col gap-5`}>
-            <button type="button" onClick={() => openBooking()} className={`${BTN_WINE} w-full py-4`}>
-              Book a Visit
-            </button>
-            <a href={PHONE_HREF} className="text-center font-brand-body font-light text-brand-on-surface-variant tabular-nums">
-              {PHONE_DISPLAY}
-            </a>
-          </div>
-        </div>
-      )}
+      <a href="#top" className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:bg-brand-mulberry-wine focus:text-brand-champagne-blush focus:px-5 focus:py-3 font-brand-body text-sm">
+        Skip to content
+      </a>
+      <SiteHeader hero onBook={() => openBooking()} />
 
       <main id="top" className="flex-1">
         {/* ================= HERO ================= */}
         {/* Home: the four-guest line-up. Services: the one-craft-at-a-time scroll story. */}
         {isHome ? <HomeHero onBook={() => openBooking()} /> : <ScrollHero onBook={() => openBooking()} />}
 
-        {/* ================= ACHIEVEMENTS + THE NEXTGEN DIFFERENCE ================= */}
+        {/* ================= THE NEXTGEN DIFFERENCE ================= */}
+        {/* A statement, not a row of cards: the promise at full size on the left, the four
+            reasons as a numbered index on the right, the figures on one quiet line below. */}
         {isHome && (
-        <section id="difference" className="scroll-mt-[68px] bg-brand-ivory py-16 md:py-24">
+        <section id="difference" className={`scroll-mt-[68px] bg-brand-surface ${SECTION}`}>
           <div className={CONTAINER}>
-            {/* Headline + one sentence */}
-            <div className="reveal max-w-[720px] mx-auto text-center flex flex-col items-center gap-5">
-              <Eyebrow center>The NextGen Difference</Eyebrow>
-              <h2 className={`${DISPLAY} text-[32px] sm:text-[44px] text-brand-mulberry-wine`}>Refined, warm and quietly confident.</h2>
-              <p className="font-brand-body font-light text-[16px] sm:text-[17px] leading-[1.7] text-brand-on-surface-variant max-w-[560px]">
-                We design every visit for results that last, not for speed.
-              </p>
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-14 lg:gap-12">
+              <div className="lg:col-span-7 flex flex-col gap-8">
+                <Eyebrow>The NextGen Difference</Eyebrow>
+                <Heading lines={["Refined, warm and", "quietly confident."]} className={`${DISPLAY} text-[clamp(36px,5vw,72px)] text-brand-mulberry-wine`} />
+                <p className={`reveal ${LEAD} max-w-[460px]`}>
+                  We design every visit for results that last, not for speed.
+                </p>
+              </div>
+
+              <ol className={`lg:col-span-5 lg:pt-3 border-b ${HAIR}`}>
+                {PILLARS.map((pl, i) => (
+                  <li key={pl.title} className={`reveal grid grid-cols-[44px_1fr] gap-x-4 py-6 border-t ${HAIR}`}>
+                    <span className={`${LABEL} pt-2 text-brand-wine-80 tabular-nums`} aria-hidden="true">{pad(i + 1)}</span>
+                    <div className="flex flex-col gap-1.5">
+                      <h3 className={H3}>{pl.title}</h3>
+                      <p className={BODY}>{pl.copy}</p>
+                    </div>
+                  </li>
+                ))}
+              </ol>
             </div>
 
-            {/* Four pillars: icon, title, one line */}
-            <ul className="mt-10 md:mt-14 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 md:gap-5">
-              {PILLARS.map((pl) => (
-                <li
-                  key={pl.title}
-                  className="reveal group bg-white border border-brand-mulberry-wine/[0.08] rounded-[2px] p-6 md:p-7 flex sm:flex-col items-start gap-5 transition-[transform,box-shadow] duration-500 hover:-translate-y-1 hover:shadow-[0_18px_40px_-24px_rgba(95,44,46,0.35)]"
-                >
-                  <span className="shrink-0 w-12 h-12 rounded-full bg-brand-champagne-blush text-brand-mulberry-wine flex items-center justify-center">
-                    <Icon className="w-[22px] h-[22px]">{pl.icon}</Icon>
-                  </span>
-                  <span className="flex flex-col gap-2">
-                    <h3 className="font-brand-headline text-[21px] leading-tight text-brand-mulberry-wine">{pl.title}</h3>
-                    <p className="font-brand-body text-[15px] leading-[1.6] text-brand-on-surface-variant">{pl.copy}</p>
-                  </span>
-                </li>
-              ))}
-            </ul>
-
-            {/* Achievements: big numbers, short labels */}
-            <dl className="reveal mt-10 md:mt-14 grid grid-cols-2 lg:grid-cols-4 border-t border-brand-mulberry-wine/10">
+            <dl className="reveal mt-20 md:mt-28 grid grid-cols-2 lg:grid-cols-4 gap-y-12">
               {STATS.map((st, i) => (
-                <div
-                  key={st.label}
-                  className={`flex flex-col items-center text-center gap-2 pt-8 pb-2 px-3 ${i % 2 ? "border-l" : ""} ${i > 0 ? "lg:border-l" : ""} ${i > 1 ? "max-lg:pt-6 max-lg:mt-2 max-lg:border-t" : ""} border-brand-mulberry-wine/10`}
-                >
-                  <dt className={`order-2 ${LABEL} text-[10px] text-brand-on-surface-variant`}>{st.label}</dt>
-                  <dd className="order-1 font-brand-display text-[38px] sm:text-[46px] leading-none text-brand-mulberry-wine">{st.value}</dd>
+                <div key={st.label} className={`flex flex-col gap-3 lg:pl-8 ${i % 2 ? "pl-6 border-l" : ""} ${i > 0 ? "lg:border-l" : "lg:pl-0"} ${HAIR}`}>
+                  <dt className={`order-2 ${LABEL} text-brand-on-surface-variant`}>{st.label}</dt>
+                  <dd className="order-1 font-brand-display text-[clamp(38px,4.6vw,64px)] leading-none text-brand-mulberry-wine">{st.value}</dd>
                 </div>
               ))}
             </dl>
           </div>
         </section>
-
         )}
 
         {/* ================= SERVICES / TREATMENT MENU ================= */}
-        <TreatmentMenu itinerary={itinerary} onToggle={toggleTreatment} />
+        <TreatmentMenu itinerary={itinerary} onToggle={toggleTreatment} tone={isHome ? "blush" : "ivory"} />
 
         {isHome && (
           <>
         {/* ================= STORY ================= */}
-        <section id="story" className="scroll-mt-[68px] bg-brand-surface py-16 md:py-24">
+        {/* Two pictures on different planes: the portrait pans inside its frame while the
+            studio picture in front of it travels faster, so the pair reads as depth. */}
+        <section id="story" className={`scroll-mt-[68px] bg-brand-surface ${SECTION} overflow-hidden`}>
           <div className={`${CONTAINER} grid grid-cols-1 lg:grid-cols-12 gap-16 lg:gap-12 items-center`}>
-            <div className="lg:col-span-6 relative pb-12 sm:pb-16">
-              <div className="reveal relative w-[84%] aspect-[4/3] overflow-hidden">
-                <Image src="/images/photo-hair.jpg" alt="Model with long, glossy waves styled at NextGen Salon" fill sizes="(max-width: 1024px) 82vw, 42vw" className="object-cover object-[35%_center]" />
+            <div className="lg:col-span-6 relative pb-16 sm:pb-24">
+              <div className="unveil relative w-[80%] aspect-[4/5] overflow-hidden bg-brand-champagne-blush">
+                <Image src="/images/photo-hair.jpg" alt="Model with long, glossy waves styled at NextGen Salon" fill sizes="(max-width: 1024px) 80vw, 40vw" className="pan object-cover object-[35%_center]" />
               </div>
-              <div className="reveal absolute right-0 bottom-0 w-[40%] aspect-square overflow-hidden border-[10px] border-brand-surface">
-                <Image src="/images/proto-studio.jpg" alt="The NextGen studio floor" fill sizes="(max-width: 1024px) 46vw, 24vw" className="object-cover" />
+              <div className="depth [--depth:28px] lg:[--depth:70px] absolute right-0 bottom-0 w-[44%] aspect-[4/5] overflow-hidden bg-brand-champagne-blush shadow-[0_30px_60px_-30px_rgba(95,44,46,0.45)]">
+                <Image src="/images/proto-studio.jpg" alt="The NextGen studio floor" fill sizes="(max-width: 1024px) 44vw, 22vw" className="object-cover" />
               </div>
             </div>
 
-            <div className="lg:col-span-5 lg:col-start-8 flex flex-col gap-5">
-              <div className="reveal flex flex-col gap-6">
-                <Eyebrow>Our Story</Eyebrow>
-                <h2 className={`${DISPLAY} text-[34px] sm:text-[42px] text-brand-mulberry-wine`}>
-                  Beauty is personal. So is every visit.
-                </h2>
-              </div>
-              <p className={`reveal ${BODY} text-brand-on-surface-variant`}>
+            <div className="lg:col-span-5 lg:col-start-8 flex flex-col gap-7">
+              <Eyebrow>Our Story</Eyebrow>
+              <Heading lines={["Beauty is personal.", "So is every visit."]} className={H2} />
+              <p className={`reveal ${LEAD}`}>
                 NextGen Salon pairs the calm of a luxury studio with a modern, forward-looking spirit.
                 Hair, skin, makeup and nails live together under one roof in Bodakdev — so your whole
                 ritual flows, unhurried, from one expert hand to the next.
               </p>
-              <p className={`reveal ${BODY} text-brand-on-surface-variant`}>
+              <p className={`reveal ${BODY}`}>
                 We take time to listen before we begin. The result is never a trend imposed on you; it
                 is simply you, at your most polished.
               </p>
-              <div className="reveal flex items-center gap-5 pt-4">
-                <div className="relative w-14 h-14 rounded-full overflow-hidden shrink-0">
-                  <Image src="/images/artist-ananya.jpg" alt="" fill sizes="56px" className="object-cover object-top" />
+              <div className={`reveal flex flex-wrap items-center justify-between gap-6 pt-6 border-t ${HAIR}`}>
+                <div className="flex items-center gap-4">
+                  <div className="relative w-14 h-14 rounded-full overflow-hidden shrink-0">
+                    <Image src="/images/artist-ananya.jpg" alt="" fill sizes="56px" className="object-cover object-top" />
+                  </div>
+                  <div className="flex flex-col gap-1.5">
+                    <span className="font-brand-headline text-[22px] leading-none text-brand-mulberry-wine">Ananya Desai</span>
+                    <span className={`${LABEL} text-brand-on-surface-variant`}>Founder &amp; Creative Director</span>
+                  </div>
                 </div>
-                <div className="flex flex-col gap-1.5">
-                  <span className="font-brand-headline text-[22px] leading-none text-brand-mulberry-wine">Ananya Desai</span>
-                  <span className={`${LABEL} text-brand-on-surface-variant`}>Founder &amp; Creative Director</span>
-                </div>
+                <Link href="/about" className={TEXT_LINK}>
+                  <span className="link-line pb-1">Read our story</span>
+                  <ArrowRight />
+                </Link>
               </div>
             </div>
           </div>
-
         </section>
 
         {/* ================= ARTISTS ================= */}
-        <section id="artists" className="scroll-mt-[68px] bg-brand-ivory text-brand-mulberry-wine py-16 md:py-20">
-          <div className={`${CONTAINER} grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-16 items-center`}>
-            <div className="reveal lg:col-span-5">
-              <div className="relative aspect-[5/4] lg:aspect-[4/5] lg:max-h-[520px] w-full overflow-hidden bg-brand-champagne-blush">
+        {/* The names are the interface: pointing at one brings that artist into the frame. */}
+        <section id="artists" className={`scroll-mt-[68px] bg-brand-surface ${SECTION}`}>
+          <div className={`${CONTAINER} grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-12 items-end`}>
+            <div className="lg:col-span-5 unveil">
+              <div className="relative aspect-[4/5] w-full overflow-hidden bg-brand-champagne-blush">
                 {ARTISTS.map((a, i) => (
                   <Image
                     key={a.name}
@@ -518,121 +333,115 @@ export default function SalonLanding({ page = "home" }: { page?: "home" | "servi
                     className={`object-cover ${a.position} transition-all duration-[1000ms] ease-out ${i === activeArtist ? "opacity-100 scale-100" : "opacity-0 scale-105"}`}
                   />
                 ))}
-                <div className="pointer-events-none absolute inset-4 border border-white/50" />
               </div>
             </div>
 
-            <div className="lg:col-span-7 flex flex-col gap-6">
-              <div className="reveal flex flex-col gap-5">
-                <Eyebrow>The Atelier</Eyebrow>
-                <h2 className={`${DISPLAY} text-[32px] sm:text-[40px] text-brand-mulberry-wine`}>
-                  Artists who listen before they lift a shear.
-                </h2>
-                <p className={`${BODY} text-[15px] text-brand-on-surface-variant max-w-[520px]`}>
-                  Every visit begins with feeling understood. Choose an artist below to book with them
-                  directly, or let our concierge match you.
-                </p>
-              </div>
+            <div className="lg:col-span-6 lg:col-start-7 flex flex-col gap-8">
+              <Eyebrow>The Atelier</Eyebrow>
+              <Heading lines="Artists who listen before they lift a shear." className={H2} />
+              <p className={`reveal ${BODY} max-w-[520px]`}>
+                Every visit begins with feeling understood. Choose an artist below to book with them
+                directly, or let our concierge match you.
+              </p>
 
-              <ul className="reveal flex flex-col gap-3">
+              <ul className={`reveal border-b ${HAIR}`}>
                 {ARTISTS.map((a, i) => {
                   const on = i === activeArtist;
                   return (
-                    <li key={a.name}>
+                    <li key={a.name} className={`border-t ${HAIR}`}>
                       <button
                         type="button"
                         onMouseEnter={() => setActiveArtist(i)}
                         onFocus={() => setActiveArtist(i)}
                         onClick={() => openBooking(a.service, a.name)}
-                        className={`group w-full text-left px-5 py-4 border grid grid-cols-[1fr_auto] items-center gap-4 transition-colors duration-500 cursor-pointer ${
-                          on ? "border-brand-mulberry-wine/40 bg-white shadow-[0_12px_30px_-18px_rgba(95,44,46,0.35)]" : "border-brand-mulberry-wine/12 hover:border-brand-mulberry-wine/40"
-                        }`}
+                        className="group w-full text-left py-5 grid grid-cols-[1fr_auto] items-center gap-4 cursor-pointer focus-visible:outline focus-visible:outline-1 focus-visible:outline-offset-2 focus-visible:outline-brand-mulberry-wine"
                       >
-                        <span className="flex flex-col gap-1.5 min-w-0">
-                          <span className={`${LABEL} text-[10px] text-brand-wine-60`}>
+                        <span className="flex flex-col gap-2 min-w-0">
+                          <span className={`font-brand-display text-[28px] sm:text-[36px] leading-[1.1] transition-colors duration-500 ${on ? "text-brand-mulberry-wine" : "text-brand-wine-80"}`}>{a.name}</span>
+                          <span className="font-brand-body text-[15px] leading-[1.5] text-brand-on-surface-variant">
                             {a.role} · {a.specialty}
                           </span>
-                          <span className="font-brand-headline text-[22px] leading-tight text-brand-mulberry-wine">{a.name}</span>
-                          <span className="font-brand-body font-light text-[13px] text-brand-on-surface-variant">{a.note}</span>
+                          <span className="sr-only">{a.note}</span>
                         </span>
-                        <span className={`inline-flex items-center gap-2 ${LABEL} text-[10px] transition-colors ${on ? "text-brand-wine-60" : "text-brand-on-surface-variant"}`}>
-                          Book <ArrowRight className="w-3.5 h-3.5 transition-transform duration-500 group-hover:translate-x-1" />
+                        <span className={`inline-flex items-center gap-3 ${LABEL} text-brand-mulberry-wine transition-opacity duration-500 ${on ? "opacity-100" : "opacity-40"}`}>
+                          Book <ArrowRight />
                         </span>
                       </button>
                     </li>
                   );
                 })}
               </ul>
+              <Link href="/artists" className={`${TEXT_LINK} self-start`}>
+                <span className="link-line pb-1">Meet the artists</span>
+                <ArrowRight />
+              </Link>
             </div>
           </div>
         </section>
 
         {/* ================= TESTIMONIALS ================= */}
-        <section id="reviews" className="scroll-mt-[68px] bg-brand-surface py-12 md:py-14">
+        {/* The page's one dark scene: Wine, with the quote set large enough to be the picture. */}
+        <section id="reviews" className={`scroll-mt-[68px] bg-brand-mulberry-wine text-brand-champagne-blush ${SECTION}`}>
           <div className={CONTAINER}>
-            <div className="reveal flex flex-wrap items-end justify-between gap-6">
-              <div className="flex flex-col gap-4">
-                <Eyebrow>Guest Transformations</Eyebrow>
-                <h2 className={`${DISPLAY} text-[32px] sm:text-[40px] text-brand-mulberry-wine`}>Real voices from our chairs.</h2>
+            <div className="flex flex-wrap items-end justify-between gap-6">
+              <div className="flex flex-col gap-6">
+                <Eyebrow tone="light">Guest Transformations</Eyebrow>
+                <Heading lines="Real voices from our chairs." className={`${H2} !text-brand-champagne-blush`} />
               </div>
               <div className="flex items-center gap-3 shrink-0">
-                {[
-                  { label: "Previous review", dir: -1, icon: <ArrowLeft /> },
-                  { label: "Next review", dir: 1, icon: <ArrowRight /> },
-                ].map((b) => (
-                  <button
+                {([
+                  { label: "Previous review", dir: -1 },
+                  { label: "Next review", dir: 1 },
+                ] as const).map((b) => (
+                  <ReviewNavButton
                     key={b.label}
-                    type="button"
-                    aria-label={b.label}
-                    onClick={() => setReview((r) => (r + b.dir + REVIEWS.length) % REVIEWS.length)}
-                    className="w-11 h-11 rounded-full border border-brand-rose-gold text-brand-mulberry-wine flex items-center justify-center hover:bg-brand-mulberry-wine hover:border-brand-mulberry-wine hover:text-brand-champagne-blush transition-colors duration-500 cursor-pointer"
-                  >
-                    {b.icon}
-                  </button>
+                    label={b.label}
+                    dir={b.dir}
+                    onStep={(d) => setReview((r) => (r + d + REVIEWS.length) % REVIEWS.length)}
+                  />
                 ))}
               </div>
             </div>
 
-            {/* Feature card */}
-            <div className="reveal mt-6 bg-brand-champagne-blush border border-brand-rose-gold/60 grid grid-cols-1 md:grid-cols-12 gap-10 md:gap-12 items-center px-6 py-10 md:px-12 md:py-8">
-              <div className="md:col-span-5 flex justify-center">
-                <div className="relative w-full max-w-[230px]">
-                  <div className="relative aspect-[4/5] rounded-t-full overflow-hidden border border-brand-rose-gold">
+            <div className="reveal mt-12 md:mt-16 grid grid-cols-1 md:grid-cols-12 gap-10 md:gap-12 items-center">
+              <div className="md:col-span-4 flex justify-center md:justify-start">
+                <div className="relative w-full max-w-[280px]">
+                  <div className="relative aspect-[4/5] rounded-t-full overflow-hidden bg-brand-wine-80">
                     {REVIEWS.map((r, i) => (
                       <Image
                         key={r.author}
                         src={r.image}
                         alt={i === review ? r.author : ""}
                         fill
-                        sizes="230px"
-                        className={`object-cover transition-opacity duration-1000 ${i === review ? "opacity-100" : "opacity-0"}`}
+                        sizes="280px"
+                        className={`object-cover transition-[opacity,scale] duration-1000 ease-out ${i === review ? "opacity-100 scale-100" : "opacity-0 scale-105"}`}
                       />
                     ))}
                   </div>
-                  <span className={`absolute left-1/2 -translate-x-1/2 -bottom-4 whitespace-nowrap px-5 py-2.5 bg-brand-mulberry-wine border border-brand-rose-gold/50 ${LABEL} text-[10px] text-brand-champagne-blush`}>
-                    {REVIEWS[review].tag}
-                  </span>
+                  <span className={`block mt-4 text-center ${LABEL} text-brand-champagne-blush/75`}>{REVIEWS[review].tag}</span>
                 </div>
               </div>
 
-              <figure key={review} className="md:col-span-7 fade-swap flex flex-col gap-4">
-                <span className="text-brand-mulberry-wine text-sm tracking-[0.3em]" aria-label="5 out of 5 stars">★★★★★</span>
-                <blockquote className={`${DISPLAY} text-[22px] sm:text-[26px] leading-[1.4] text-brand-mulberry-wine`}>
+              <figure key={review} className="md:col-span-8 fade-swap flex flex-col gap-7">
+                <span className="text-brand-champagne-blush text-sm tracking-[0.3em]" aria-label="5 out of 5 stars">★★★★★</span>
+                <blockquote className={`${DISPLAY} text-[clamp(24px,2.9vw,42px)] leading-[1.28] text-pretty`}>
                   &ldquo;{REVIEWS[review].quote}&rdquo;
                 </blockquote>
-                <figcaption className="pt-4 border-t border-brand-rose-gold flex flex-col gap-1">
-                  <span className="font-brand-headline text-[20px] text-brand-mulberry-wine">{REVIEWS[review].author}</span>
-                  <span className="font-brand-body text-[13px] text-brand-on-surface-variant">{REVIEWS[review].treatment}</span>
+                <figcaption className="flex flex-wrap items-center justify-between gap-6 pt-6 border-t border-brand-champagne-blush/20">
+                  <span className="flex flex-col gap-1.5">
+                    <span className="font-brand-headline text-[22px] leading-none">{REVIEWS[review].author}</span>
+                    <span className="font-brand-body text-[15px] text-brand-champagne-blush/75">{REVIEWS[review].treatment}</span>
+                  </span>
+                  <button type="button" onClick={() => bookRitual(REVIEWS[review].treatmentId)} className={`${BTN_BLUSH} px-7 py-4`}>
+                    Book this exact ritual
+                    <ArrowRight className="w-4 h-4" />
+                  </button>
                 </figcaption>
-                <button type="button" onClick={() => bookRitual(REVIEWS[review].treatmentId)} className={`${BTN_WINE} self-start mt-1 px-6 py-3.5`}>
-                  Book this exact ritual
-                  <ArrowRight className="w-4 h-4 transition-transform duration-500 group-hover:translate-x-1" />
-                </button>
               </figure>
             </div>
 
             {/* Selector */}
-            <div className="reveal mt-4 grid grid-cols-1 sm:grid-cols-3 gap-3 md:gap-4" role="tablist" aria-label="Reviews">
+            <div className="mt-12 md:mt-16 grid grid-cols-1 sm:grid-cols-3 gap-x-8" role="tablist" aria-label="Reviews">
               {REVIEWS.map((r, i) => {
                 const on = i === review;
                 return (
@@ -642,18 +451,16 @@ export default function SalonLanding({ page = "home" }: { page?: "home" | "servi
                     role="tab"
                     aria-selected={on}
                     onClick={() => setReview(i)}
-                    className={`relative overflow-hidden text-left flex items-center gap-4 px-4 py-3.5 border transition-colors duration-500 cursor-pointer ${
-                      on ? "bg-brand-champagne-blush border-brand-mulberry-wine" : "bg-brand-surface border-brand-rose-gold/60 hover:border-brand-rose-gold"
-                    }`}
+                    className={`relative text-left flex items-center gap-4 py-4 border-t border-brand-champagne-blush/20 transition-opacity duration-500 cursor-pointer focus-visible:outline focus-visible:outline-1 focus-visible:outline-offset-2 focus-visible:outline-brand-champagne-blush ${on ? "opacity-100" : "opacity-55 hover:opacity-100"}`}
                   >
-                    <span className="relative w-11 h-11 rounded-full overflow-hidden shrink-0 border border-brand-rose-gold/60">
+                    <span className="relative w-11 h-11 rounded-full overflow-hidden shrink-0">
                       <Image src={r.image} alt="" fill sizes="44px" className="object-cover" />
                     </span>
-                    <span className="flex flex-col gap-1 min-w-0">
-                      <span className={`${LABEL} text-[10px] text-brand-on-surface-variant truncate`}>{r.tag}</span>
-                      <span className="font-brand-headline text-[17px] leading-none text-brand-mulberry-wine">{r.author}</span>
+                    <span className="flex flex-col gap-1.5 min-w-0">
+                      <span className="font-brand-headline text-[19px] leading-none">{r.author}</span>
+                      <span className="font-brand-body text-[13px] text-brand-champagne-blush/75 truncate">{r.tag}</span>
                     </span>
-                    {on && <span key={review} className="hero-progress absolute left-0 bottom-0 h-[2px] w-full bg-brand-mulberry-wine" />}
+                    {on && <span key={review} className="hero-progress absolute left-0 -top-px h-px w-full bg-brand-eucalyptus" />}
                   </button>
                 );
               })}
@@ -662,39 +469,47 @@ export default function SalonLanding({ page = "home" }: { page?: "home" | "servi
         </section>
 
         {/* ================= LOOKBOOK ================= */}
-        <section id="gallery" className="scroll-mt-[68px] bg-brand-champagne-blush py-16 md:py-20">
+        {/* Photography first: no card frames. The four pictures hang at different heights
+            and travel at different rates, so the row has depth as it passes. */}
+        <section id="gallery" className={`scroll-mt-[68px] bg-brand-surface ${SECTION} overflow-hidden`}>
           <div className={CONTAINER}>
-            <div className="reveal flex flex-col md:flex-row md:items-end md:justify-between gap-6">
-              <div className="flex flex-col gap-4">
+            <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-8">
+              <div className="flex flex-col gap-6">
                 <Eyebrow>Unisex Lookbook</Eyebrow>
-                <h2 className={`${DISPLAY} text-[32px] sm:text-[40px] text-brand-mulberry-wine`}>Signature transformations.</h2>
-                <p className={`${BODY} text-[15px] text-brand-on-surface-variant max-w-[520px]`}>
+                <Heading lines="Signature transformations." className={H2} />
+                <p className={`reveal ${BODY} max-w-[480px]`}>
                   Love a look? Enquire on WhatsApp and our artists will tailor it to your hair, skin and occasion.
                 </p>
               </div>
-              <button type="button" onClick={() => openBooking()} className={`${BTN_WINE} self-start md:self-auto px-7 py-3.5`}>
-                Book your look
-              </button>
+              <div className="reveal flex flex-wrap items-center gap-x-8 gap-y-4">
+                <Link href="/gallery" className={TEXT_LINK}>
+                  <span className="link-line pb-1">See the full gallery</span>
+                  <ArrowRight />
+                </Link>
+                <button type="button" onClick={() => openBooking()} className={`${BTN_WINE} px-8 py-4`}>
+                  Book your look
+                </button>
+              </div>
             </div>
 
-            <div className="mt-10 grid grid-cols-2 lg:grid-cols-4 gap-3 md:gap-5">
+            <div className="mt-14 lg:mt-20 pb-6 lg:pb-16 grid grid-cols-2 lg:grid-cols-4 gap-x-4 md:gap-x-6 gap-y-10">
               {LOOKBOOK.map((l) => (
-                <article key={l.title} className="reveal group bg-brand-surface border border-brand-rose-gold/60 p-2.5 md:p-3 flex flex-col">
-                  <div className="relative aspect-[4/5] lg:aspect-square overflow-hidden">
+                <article key={l.title} className={`depth ${l.depth} ${l.step} group flex flex-col`}>
+                  <div className="relative aspect-[3/4] overflow-hidden bg-brand-champagne-blush">
                     <Image src={l.src} alt={l.title} fill sizes="(max-width: 1024px) 50vw, 25vw" className="object-cover transition-transform duration-[1400ms] ease-out group-hover:scale-[1.05]" />
                   </div>
-                  <div className="px-1.5 pt-4 pb-1.5 flex flex-col gap-2 flex-1">
-                    <span className={`${LABEL} text-[10px] text-brand-on-surface-variant`}>{l.tag}</span>
-                    <div className="flex items-end justify-between gap-3 mt-auto">
-                      <h3 className="font-brand-headline text-[18px] md:text-[20px] leading-tight text-brand-mulberry-wine">{l.title}</h3>
+                  <div className="pt-4 flex flex-col gap-1.5">
+                    <h3 className="font-brand-headline text-[19px] md:text-[22px] leading-tight text-brand-mulberry-wine">{l.title}</h3>
+                    <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
+                      <span className="font-brand-body text-[14px] text-brand-on-surface-variant">{l.tag}</span>
                       <a
                         href={whatsappLink(`Hello NextGen Salon, I love the "${l.title}" look from your lookbook. Could you tell me more?`)}
                         target="_blank"
                         rel="noopener noreferrer"
                         aria-label={`Enquire about ${l.title} on WhatsApp`}
-                        className="shrink-0 inline-flex items-center gap-1.5 font-brand-label text-[10px] font-bold tracking-[0.18em] uppercase text-brand-mulberry-wine hover:text-brand-wine-80"
+                        className={`shrink-0 inline-flex items-center gap-2 py-1 ${LABEL} text-brand-mulberry-wine`}
                       >
-                        <WhatsAppIcon className="w-3.5 h-3.5" />
+                        <WhatsAppIcon className="w-4 h-4" />
                         <span className="link-line pb-0.5 hidden sm:inline">Enquire</span>
                       </a>
                     </div>
@@ -709,32 +524,28 @@ export default function SalonLanding({ page = "home" }: { page?: "home" | "servi
         )}
 
         {/* ================= VISIT ================= */}
-        <section id="visit" className="scroll-mt-[68px] bg-brand-ivory text-brand-mulberry-wine">
+        <section id="visit" className="scroll-mt-[68px] bg-brand-champagne-blush text-brand-mulberry-wine">
           <div className="grid grid-cols-1 lg:grid-cols-2">
-            <div className="relative min-h-[320px] lg:min-h-[560px] overflow-hidden">
-              <Image src="/images/proto-studio.jpg" alt="NextGen Salon studio interior, Bodakdev" fill sizes="(max-width: 1024px) 100vw, 50vw" className="object-cover" />
+            <div className="relative min-h-[340px] lg:min-h-[680px] overflow-hidden bg-brand-champagne-blush">
+              <Image src="/images/proto-studio.jpg" alt="NextGen Salon studio interior, Bodakdev" fill sizes="(max-width: 1024px) 100vw, 50vw" className="pan object-cover" />
             </div>
-            <div className="px-6 md:px-12 lg:px-16 xl:px-20 py-14 lg:py-16 flex flex-col justify-center gap-7">
-              <div className="reveal flex flex-col gap-6">
+            <div className="px-6 md:px-12 lg:px-16 xl:px-24 py-16 lg:py-24 flex flex-col justify-center gap-9">
+              <div className="flex flex-col gap-7">
                 <Eyebrow>Visit the Studio</Eyebrow>
-                <h2 className={`${DISPLAY} text-[34px] sm:text-[42px] text-brand-mulberry-wine`}>
-                  Calm &amp; welcoming,
-                  <br />
-                  in Bodakdev.
-                </h2>
+                <Heading lines={["Calm & welcoming,", "in Bodakdev."]} className={H2} />
               </div>
 
-              <dl className="reveal border-b border-brand-mulberry-wine/12">
+              <dl className={`reveal border-b ${HAIR}`}>
                 {[
                   { k: "Address", v: "No. 54, Spring Field, Judges Bunglow Road, Near Akash Tower, Bodakdev, Ahmedabad 380054" },
                   { k: "Hours", v: "Open daily · 10:00 AM – 8:30 PM" },
                   { k: "Telephone", v: PHONE_DISPLAY, href: PHONE_HREF },
                 ].map((row) => (
-                  <div key={row.k} className="grid grid-cols-[110px_1fr] gap-6 py-4 border-t border-brand-mulberry-wine/12">
-                    <dt className={`${LABEL} text-brand-wine-60 pt-1`}>{row.k}</dt>
-                    <dd className="font-brand-body font-light text-[15px] leading-[1.7] text-brand-mulberry-wine tabular-nums">
+                  <div key={row.k} className={`grid grid-cols-[110px_1fr] gap-6 py-5 border-t ${HAIR}`}>
+                    <dt className={`${LABEL} text-brand-on-surface-variant pt-1`}>{row.k}</dt>
+                    <dd className="font-brand-body text-[16px] leading-[1.7] text-brand-on-surface tabular-nums">
                       {row.href ? (
-                        <a href={row.href} className="link-line pb-0.5 hover:text-brand-wine-80 transition-colors">
+                        <a href={row.href} className="link-line pb-0.5 text-brand-mulberry-wine">
                           {row.v}
                         </a>
                       ) : (
@@ -749,7 +560,7 @@ export default function SalonLanding({ page = "home" }: { page?: "home" | "servi
                 <a href={MAPS_HREF} target="_blank" rel="noopener noreferrer" className={`${BTN_WINE} px-8 py-4`}>
                   Get Directions
                 </a>
-                <a href={WHATSAPP_HREF} target="_blank" rel="noopener noreferrer" className={`${BTN_GHOST_DARK} px-8 py-4`}>
+                <a href={WHATSAPP_HREF} target="_blank" rel="noopener noreferrer" className={`${BTN_GHOST} px-8 py-4`}>
                   WhatsApp Us
                 </a>
               </div>
@@ -758,20 +569,18 @@ export default function SalonLanding({ page = "home" }: { page?: "home" | "servi
         </section>
 
         {/* ================= CONTACT ================= */}
-        <section id="contact" className="scroll-mt-[68px] bg-brand-champagne-blush py-16 md:py-24">
+        <section id="contact" className={`scroll-mt-[68px] bg-brand-surface ${SECTION}`}>
           <div className={`${CONTAINER} grid grid-cols-1 lg:grid-cols-12 gap-16`}>
             <div className="lg:col-span-5 flex flex-col gap-8">
-              <div className="reveal flex flex-col gap-6">
-                <Eyebrow>Concierge</Eyebrow>
-                <h2 className={`${DISPLAY} text-[34px] sm:text-[42px] text-brand-mulberry-wine`}>Begin your visit.</h2>
-              </div>
-              <p className={`reveal ${BODY} text-brand-on-surface-variant max-w-[400px]`}>
+              <Eyebrow>Concierge</Eyebrow>
+              <Heading lines="Begin your visit." className={H2} />
+              <p className={`reveal ${BODY} max-w-[400px]`}>
                 Questions about bridal packages, treatments or availability? Leave a note and our
                 concierge will be in touch within the day.
               </p>
-              <div className="reveal flex flex-col gap-2 pt-2">
+              <div className="reveal flex flex-col gap-3 pt-2">
                 <span className={`${LABEL} text-brand-on-surface-variant`}>Or call us</span>
-                <a href={PHONE_HREF} className="font-brand-headline text-[30px] text-brand-mulberry-wine tabular-nums hover:text-brand-wine-80 transition-colors">
+                <a href={PHONE_HREF} className="self-start font-brand-display text-[clamp(30px,3.2vw,44px)] leading-none text-brand-mulberry-wine tabular-nums link-line pb-2">
                   {PHONE_DISPLAY}
                 </a>
               </div>
@@ -784,7 +593,7 @@ export default function SalonLanding({ page = "home" }: { page?: "home" | "servi
                     e.preventDefault();
                     setInquirySent(true);
                   }}
-                  className="reveal grid grid-cols-1 sm:grid-cols-2 gap-x-10 gap-y-7"
+                  className="reveal grid grid-cols-1 sm:grid-cols-2 gap-x-10 gap-y-8"
                 >
                   <div>
                     <label htmlFor="inq-name" className={FIELD_LABEL}>Name</label>
@@ -812,7 +621,7 @@ export default function SalonLanding({ page = "home" }: { page?: "home" | "servi
                   <div className="sm:col-span-2 pt-2">
                     <button type="submit" className={`${BTN_WINE} px-10 py-[18px]`}>
                       Send Enquiry
-                      <ArrowRight className="w-4 h-4 transition-transform duration-500 group-hover:translate-x-1" />
+                      <ArrowRight className="w-4 h-4" />
                     </button>
                   </div>
                 </form>
@@ -820,7 +629,7 @@ export default function SalonLanding({ page = "home" }: { page?: "home" | "servi
                 <div className="fade-swap flex flex-col items-start gap-6 py-10">
                   <Image src="/images/monogram-wine.png" alt="" width={504} height={518} className="w-12 h-auto" />
                   <p className={`${DISPLAY} text-[32px] text-brand-mulberry-wine`}>Thank you, {inquiryName}.</p>
-                  <p className={`${BODY} text-brand-on-surface-variant`}>Our Bodakdev concierge will be in touch shortly.</p>
+                  <p className={BODY}>Our Bodakdev concierge will be in touch shortly.</p>
                 </div>
               )}
             </div>
@@ -828,64 +637,18 @@ export default function SalonLanding({ page = "home" }: { page?: "home" | "servi
         </section>
       </main>
 
-      {/* ================= FOOTER ================= */}
-      <footer className="bg-brand-mulberry-wine text-brand-champagne-blush pt-16 md:pt-20 pb-8">
-        <div className={`${CONTAINER} flex flex-col items-center text-center`}>
-          <Image src="/images/logo-rosegold.png" alt="NextGen Salon" width={1600} height={1014} className="h-[90px] w-auto" />
-          <p className="mt-6 font-brand-display text-[24px] sm:text-[26px] text-brand-champagne-blush">Beauty, thoughtfully crafted.</p>
-
-          <nav aria-label="Footer" className="mt-8 flex flex-wrap justify-center gap-x-10 gap-y-4">
-            {links.map((l) => (
-              <a key={l.href} href={l.href} className={`${LABEL} text-brand-champagne-blush hover:text-brand-rose-gold transition-colors link-line pb-1`}>
-                {l.label}
-              </a>
-            ))}
-          </nav>
-
-          <div className="mt-12 w-full grid grid-cols-1 md:grid-cols-3 gap-8 py-10 border-y border-brand-rose-gold/25">
-            <div className="flex flex-col gap-3">
-              <span className={`${LABEL} text-brand-rose-gold`}>Studio</span>
-              <span className="font-brand-body font-light text-sm leading-[1.7] text-brand-champagne-blush/90">
-                No. 54, Spring Field, Judges Bunglow Rd,
-                <br />
-                Bodakdev, Ahmedabad 380054
-              </span>
-            </div>
-            <div className="flex flex-col gap-3">
-              <span className={`${LABEL} text-brand-rose-gold`}>Hours</span>
-              <span className="font-brand-body font-light text-sm leading-[1.7] text-brand-champagne-blush/90">
-                Open daily
-                <br />
-                10:00 AM – 8:30 PM
-              </span>
-            </div>
-            <div className="flex flex-col gap-3">
-              <span className={`${LABEL} text-brand-rose-gold`}>Contact</span>
-              <span className="font-brand-body font-light text-sm leading-[1.7] text-brand-champagne-blush/90">
-                <a href={PHONE_HREF} className="link-line pb-0.5 hover:text-brand-rose-gold tabular-nums">{PHONE_DISPLAY}</a>
-                <br />
-                <a href={WHATSAPP_HREF} target="_blank" rel="noopener noreferrer" className="link-line pb-0.5 hover:text-brand-rose-gold">WhatsApp</a>
-              </span>
-            </div>
-          </div>
-
-          <div className="mt-8 w-full flex flex-col sm:flex-row items-center justify-between gap-3 font-brand-body text-xs text-brand-champagne-blush/70">
-            <span>© 2026 NextGen Salon. All rights reserved.</span>
-            <span className={`${LABEL} text-[10px] text-brand-champagne-blush/70`}>Bodakdev · Ahmedabad</span>
-          </div>
-        </div>
-      </footer>
+      <SiteFooter />
 
       {/* ================= VISIT BAR (appears once treatments are added) ================= */}
       {visit.length > 0 && !bookingOpen && (
         <>
           <div className="h-24" aria-hidden="true" />
-          <div className="fade-swap fixed bottom-0 inset-x-0 z-30 bg-brand-mulberry-wine text-brand-champagne-blush border-t border-brand-rose-gold/40" role="region" aria-label="Your visit">
+          <div className="fade-swap fixed bottom-0 inset-x-0 z-30 bg-brand-mulberry-wine text-brand-champagne-blush border-t border-brand-champagne-blush/20" role="region" aria-label="Your visit">
             <div className={`${CONTAINER} py-4 flex items-center justify-between gap-6`}>
               <div className="flex items-center gap-5 min-w-0">
                 <Image src="/images/monogram-rosegold.png" alt="" width={504} height={518} className="hidden sm:block w-10 h-auto" />
                 <div className="flex flex-col gap-1 min-w-0">
-                  <span className={`${LABEL} text-brand-rose-gold`}>Your visit</span>
+                  <span className={`${LABEL} text-brand-eucalyptus`}>Your visit</span>
                   <span className="font-brand-body font-light text-sm text-brand-champagne-blush truncate">
                     {visit.length} {visit.length === 1 ? "treatment" : "treatments"} · {formatDuration(visitMinutes)}
                   </span>
@@ -896,15 +659,15 @@ export default function SalonLanding({ page = "home" }: { page?: "home" | "servi
                   href={whatsappLink(enquiryMessage(visit.map((t) => t.name)))}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className={`hidden md:inline-flex items-center gap-2 ${LABEL} text-brand-champagne-blush hover:text-brand-rose-gold transition-colors`}
+                  className={`hidden md:inline-flex items-center gap-2 ${LABEL} text-brand-champagne-blush`}
                 >
                   <WhatsAppIcon className="w-4 h-4" />
                   <span className="link-line pb-1">Enquire on WhatsApp</span>
                 </a>
-                <button type="button" onClick={() => setItinerary([])} className={`hidden sm:inline ${LABEL} text-brand-champagne-blush/80 hover:text-brand-rose-gold link-line pb-1 cursor-pointer`}>
+                <button type="button" onClick={() => setItinerary([])} className={`hidden sm:inline ${LABEL} text-brand-champagne-blush/80 hover:text-brand-eucalyptus link-line pb-1 cursor-pointer`}>
                   Clear
                 </button>
-                <button type="button" onClick={() => openBooking()} className={`${BTN_ROSE} px-5 sm:px-7 py-3.5`}>
+                <button type="button" onClick={() => openBooking()} className={`${BTN_BLUSH} px-5 sm:px-7 py-3.5`}>
                   <span className="sm:hidden">Book</span>
                   <span className="hidden sm:inline">Book this visit</span>
                 </button>
@@ -914,28 +677,16 @@ export default function SalonLanding({ page = "home" }: { page?: "home" | "servi
         </>
       )}
 
-      {/* ================= FLOATING WHATSAPP ================= */}
-      {visit.length === 0 && !bookingOpen && !menuOpen && (
-        <a
-          href={whatsappLink("Hello NextGen Salon, I'd like to know more about your treatments.")}
-          target="_blank"
-          rel="noopener noreferrer"
-          aria-label="Chat with NextGen Salon on WhatsApp"
-          className="group fixed bottom-5 right-5 md:bottom-8 md:right-8 z-30 flex items-center gap-3 h-14 pl-4 pr-4 md:pr-5 rounded-full bg-brand-mulberry-wine text-brand-champagne-blush border border-brand-rose-gold/60 shadow-[0_10px_30px_rgba(95,44,46,0.25)] hover:bg-brand-wine-80 transition-colors"
-        >
-          <WhatsAppIcon className="w-6 h-6 text-brand-rose-gold" />
-          <span className={`hidden md:inline ${LABEL} text-[10px]`}>Enquire</span>
-        </a>
-      )}
+      <FloatingWhatsApp hidden={visit.length > 0 || bookingOpen} />
 
       {/* ================= BOOKING DRAWER ================= */}
       {bookingOpen && (
         <div className="fixed inset-0 z-[60] flex justify-end" role="dialog" aria-modal="true" aria-labelledby="booking-title">
-          <button type="button" aria-label="Close booking" onClick={() => setBookingOpen(false)} className="drawer-backdrop absolute inset-0 bg-brand-mulberry-wine/60 cursor-default" />
+          <button type="button" aria-label="Close booking" onClick={() => setBookingOpen(false)} className="drawer-backdrop absolute inset-0 bg-brand-mulberry-wine/50 backdrop-blur-[2px] cursor-default" />
           <div className="drawer-panel relative w-full max-w-[500px] h-full bg-brand-surface text-brand-mulberry-wine overflow-y-auto flex flex-col">
             <div className="flex items-center justify-between px-8 md:px-12 pt-8">
               <Image src="/images/monogram-wine.png" alt="" width={504} height={518} className="w-10 h-auto" />
-              <button type="button" onClick={() => setBookingOpen(false)} aria-label="Close" className="p-2 -mr-2 text-brand-mulberry-wine hover:text-brand-wine-60 transition-colors cursor-pointer">
+              <button type="button" onClick={() => setBookingOpen(false)} aria-label="Close" className="p-2 -mr-2 text-brand-mulberry-wine cursor-pointer">
                 <CloseIcon className="w-6 h-6" />
               </button>
             </div>
@@ -944,10 +695,10 @@ export default function SalonLanding({ page = "home" }: { page?: "home" | "servi
               {!bookingSubmitted ? (
                 <>
                   <Eyebrow>Reservations</Eyebrow>
-                  <h3 id="booking-title" className={`${DISPLAY} mt-6 text-[36px] text-brand-mulberry-wine`}>
+                  <h3 id="booking-title" className={`${DISPLAY} mt-6 text-[40px] text-brand-mulberry-wine`}>
                     Book your appointment.
                   </h3>
-                  <p className={`${BODY} mt-4 text-[15px] text-brand-on-surface-variant`}>
+                  <p className={`${BODY} mt-4`}>
                     Share a few details and our concierge will confirm your time personally.
                   </p>
 
@@ -961,9 +712,9 @@ export default function SalonLanding({ page = "home" }: { page?: "home" | "servi
                     {visit.length > 0 ? (
                       <div>
                         <span className={FIELD_LABEL}>Your visit</span>
-                        <ul className="mt-3 border-t border-brand-rose-gold/60">
+                        <ul className="mt-3 border-t border-brand-mulberry-wine/15">
                           {visit.map((t) => (
-                            <li key={t.id} className="py-4 border-b border-brand-rose-gold/60 flex items-start justify-between gap-4">
+                            <li key={t.id} className="py-4 border-b border-brand-mulberry-wine/15 flex items-start justify-between gap-4">
                               <div className="flex flex-col gap-1">
                                 <span className="font-brand-headline text-lg leading-snug text-brand-mulberry-wine">{t.name}</span>
                                 <span className="font-brand-body text-xs text-brand-on-surface-variant">
@@ -971,7 +722,7 @@ export default function SalonLanding({ page = "home" }: { page?: "home" | "servi
                                 </span>
                               </div>
                               <div className="flex items-center gap-3 shrink-0">
-                                <button type="button" onClick={() => toggleTreatment(t.id)} aria-label={`Remove ${t.name}`} className="p-1 text-brand-wine-60 hover:text-brand-mulberry-wine cursor-pointer">
+                                <button type="button" onClick={() => toggleTreatment(t.id)} aria-label={`Remove ${t.name}`} className="p-1 text-brand-on-surface-variant hover:text-brand-mulberry-wine cursor-pointer">
                                   <CloseIcon className="w-4 h-4" />
                                 </button>
                               </div>
@@ -1027,7 +778,7 @@ export default function SalonLanding({ page = "home" }: { page?: "home" | "servi
                   <h3 id="booking-title" className={`${DISPLAY} text-[36px] text-brand-mulberry-wine`}>
                     Thank you, {bookingName}.
                   </h3>
-                  <p className={`${BODY} text-brand-on-surface-variant`}>
+                  <p className={BODY}>
                     Your {visit.length > 0 ? `${visit.length}-treatment visit` : selectedService.toLowerCase()} request with {selectedArtist.toLowerCase() === "any available artist" ? "our team" : selectedArtist} is with our concierge, who will call to confirm shortly.
                   </p>
                   <button type="button" onClick={() => setBookingOpen(false)} className={`${BTN_WINE} self-start mt-4 px-10 py-4`}>
