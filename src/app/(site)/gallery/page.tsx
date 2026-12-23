@@ -21,7 +21,7 @@ export default function GalleryPage() {
           <div className="hero-rise lg:col-span-4 lg:pb-4 flex flex-col gap-4" style={{ animationDelay: "450ms" }}>
             <span className={`${LABEL} text-brand-on-surface-variant tabular-nums`}>{LOOKS.length} photographs</span>
             <p className={BODY}>
-              Love a look? Open it and enquire on WhatsApp. Our artists will tailor it to your hair, skin and occasion.
+              See something you like? Open it and message us on WhatsApp. We will adapt it to your hair, skin and occasion.
             </p>
           </div>
         </div>

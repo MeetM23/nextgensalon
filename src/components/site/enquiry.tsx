@@ -52,8 +52,8 @@ export function ReadyPanel({ title, message, onEdit }: { title: string; message:
     <div className="fade-swap flex flex-col items-start gap-6">
       <h2 ref={heading} tabIndex={-1} className={`${DISPLAY} text-[32px] sm:text-[40px] text-brand-mulberry-wine focus:outline-none`}>{title}</h2>
       <p className={`${BODY} max-w-[520px]`}>
-        WhatsApp should now be open with your details filled in. Press send there to reach us. Nothing is booked until our
-        concierge replies to agree a time.
+        WhatsApp should now be open with your details filled in. Press send there to reach us. Nothing is booked until we
+        reply to agree a time.
       </p>
       <p className="w-full max-w-[520px] whitespace-pre-line break-words border-l border-brand-eucalyptus pl-5 py-1 font-brand-body text-[15px] leading-[1.7] text-brand-mulberry-wine">{message}</p>
       <div className="flex flex-wrap items-center gap-x-8 gap-y-4 pt-2">

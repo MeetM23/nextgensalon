@@ -149,10 +149,10 @@ html {
 /* Depth: layers of one composition travel at different rates */
 @keyframes depth {
   from {
-    translate: 0 var(--depth, 40px);
+    translate: 0 calc(var(--depth, 40px) * var(--depth-scale, 1));
   }
   to {
-    translate: 0 calc(var(--depth, 40px) * -1);
+    translate: 0 calc(var(--depth, 40px) * var(--depth-scale, 1) * -1);
   }
 }
 
@@ -441,6 +441,23 @@ button:focus-visible > .link-line,
 html:has(.site-dialog[open]) {
   overflow: hidden;
 }
+/* The phone menu also leaves gently: it stays in the top layer while it fades */
+.menu-dialog {
+  opacity: 0;
+  transition:
+    opacity 0.3s ease-in,
+    display 0.3s allow-discrete,
+    overlay 0.3s allow-discrete;
+}
+.menu-dialog[open] {
+  opacity: 1;
+}
+/* Phones: parallax layers travel half as far, so small screens stay calm and cheap */
+@media (max-width: 767px) {
+  :root {
+    --depth-scale: 0.5;
+  }
+}
 .site-dialog :focus-visible {
   outline: 1px solid currentColor;
   outline-offset: 2px;
@@ -518,6 +535,9 @@ html:has(.site-dialog[open]) {
   }
   .cursor-label {
     display: none;
+  }
+  .menu-dialog {
+    transition: none;
   }
   ::view-transition-group(*),
   ::view-transition-old(*),

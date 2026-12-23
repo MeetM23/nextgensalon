@@ -15,7 +15,7 @@ export const metadata: Metadata = {
 const WHATSAPP_VISIT = whatsapp("Hello NextGen Salon, I'd like to plan a visit to the studio.");
 
 const EXPECT = [
-  { title: "Before you come", copy: "Message or call to ask for a time. Our concierge confirms every appointment personally." },
+  { title: "Before you come", copy: "Message or call to ask for a time. We confirm every appointment personally." },
   { title: "When you arrive", copy: "You sit down with your artist for a complimentary consultation, so the plan is clear before anything begins." },
   { title: "During your visit", copy: "One artist stays with you throughout. Grooming can take 30 minutes; balayage or bridal can take around three hours." },
   { title: "Coming for a wedding", copy: "Bridal bookings include a private trial, so your look is settled well before the day." },
@@ -29,7 +29,7 @@ export default function VisitPage() {
         <div className="order-2 lg:order-1 px-6 md:px-12 lg:pl-[max(48px,calc((100vw-1280px)/2+48px))] lg:pr-16 py-14 lg:py-20 flex flex-col justify-center gap-10">
           <div className="flex flex-col gap-8">
             <div className="hero-rise"><Eyebrow>Visit the Studio</Eyebrow></div>
-            <Heading as="h1" mode="load" lines={["Calm & welcoming,", "in Bodakdev."]} className={`${H1} !text-[clamp(38px,4.2vw,62px)]`} />
+            <Heading as="h1" mode="load" lines={["Here is where", "to find us."]} className={`${H1} !text-[clamp(31px,10vw,38px)] sm:!text-[clamp(38px,4.2vw,62px)]`} />
           </div>
           <div className={`hero-rise grid grid-cols-1 sm:grid-cols-2 gap-x-10 gap-y-8 pt-8 border-t ${HAIR}`} style={{ animationDelay: "500ms" }}>
             <div className="flex flex-col gap-3">
@@ -123,9 +123,9 @@ export default function VisitPage() {
       </section>
 
       <Invitation
-        title="Know what you would like?"
+        title="Already know what you want?"
         copy="Choose your treatments, artist and preferred time, and send your request in one message."
-        primary={{ href: "/book", label: "Book an Appointment" }}
+        primary={{ href: "/book", label: "Book a Visit" }}
         secondary={{ href: "/services", label: "Explore Services" }}
       />
     </>

@@ -4,24 +4,24 @@ import CraftIndex from "@/components/site/CraftIndex";
 import { BODY, CONTAINER, DISPLAY, Eyebrow, H1, H2, H3, HAIR, Heading, Invitation, LABEL, LEAD, SECTION } from "@/components/site/ui";
 
 export const metadata: Metadata = {
-  title: "Our Story — A Calm, Modern Studio | NextGen Salon, Bodakdev",
+  title: "Our Story — Hair & Beauty in Bodakdev | NextGen Salon",
   description:
-    "NextGen Salon pairs the calm of a luxury studio with a modern spirit: hair, skin, makeup and nails under one roof in Bodakdev, Ahmedabad.",
+    "NextGen Salon is a hair and beauty studio in Bodakdev, Ahmedabad: hair, skin, makeup and nails under one roof, with a consultation before every visit.",
 };
 
 /* A real sequence: the order a visit happens in */
 const APPROACH = [
   { title: "We listen", copy: "Every visit opens with a complimentary consultation. We ask about your hair, your skin, your routine and the occasion before anything begins." },
-  { title: "We tailor", copy: "Cuts are mapped to your face shape and natural growth. Colour is painted for soft, seamless regrowth." },
+  { title: "We tailor", copy: "Cuts follow your face shape and the way your hair grows. Colour is painted by hand, so it grows out softly." },
   { title: "We take care", copy: "Ammonia-free colour, bond-building care and botanical serums, chosen to leave hair stronger and skin calm." },
-  { title: "We finish", copy: "You leave polished and know how to keep it that way, because the result should last well beyond the day." },
+  { title: "We finish", copy: "You leave looking the part, and knowing how to keep it that way at home. A good result should outlast the day." },
 ];
 
 const DIFFERENCE = [
-  { title: "Tailored to you", copy: "Never a trend imposed on you. Every cut, colour and look starts from your features and the way you live." },
+  { title: "Built around you", copy: "Every cut, colour and look starts from your features and the way you live, not from whatever is trending." },
   { title: "Botanical care", copy: "Ammonia-free colour that leaves hair stronger, and facials built on gentle, layered hydration." },
-  { title: "For women & men", copy: "Editorial artistry and precise grooming share one calm studio, with a full menu for each." },
-  { title: "Never rushed", copy: "One artist, one guest. We design every visit for results that last, not for speed." },
+  { title: "For women & men", copy: "One studio, two full menus. Colour, bridal and skin sit alongside cuts, beards and scalp care." },
+  { title: "Never rushed", copy: "One artist stays with one guest. We plan each visit around the result, not the clock." },
 ];
 
 export default function AboutPage() {
@@ -33,13 +33,12 @@ export default function AboutPage() {
         <div className={`${CONTAINER} grid grid-cols-1 lg:grid-cols-12 gap-x-12 gap-y-12`}>
           <div className="lg:col-span-8 lg:col-start-1 lg:row-start-1 flex flex-col gap-8">
             <div className="hero-rise"><Eyebrow>Our Story</Eyebrow></div>
-            <Heading as="h1" mode="load" lines={["Beauty is personal.", "So is every visit."]} className={`${H1} !text-[clamp(42px,5.5vw,80px)]`} />
+            <Heading as="h1" mode="load" lines={["Beauty is personal.", "So is every visit."]} className={`${H1} !text-[clamp(34px,10.6vw,42px)] sm:!text-[clamp(42px,5.5vw,80px)]`} />
           </div>
           <div className="lg:col-span-5 lg:col-start-1 lg:row-start-2 lg:self-end lg:pb-24 flex flex-col gap-8 hero-rise" style={{ animationDelay: "500ms" }}>
             <p className={LEAD}>
-              NextGen Salon pairs the calm of a luxury studio with a modern, forward-looking spirit. Hair, skin, makeup
-              and nails live together under one roof in Bodakdev, so your whole ritual flows, unhurried, from one expert
-              hand to the next.
+              NextGen Salon is a hair and beauty studio in Bodakdev, Ahmedabad. Hair, skin, makeup and nails share one
+              roof, so a cut, a facial and a manicure can all happen in a single visit.
             </p>
             <span className="draw-x block h-px w-full bg-brand-mulberry-wine/20" aria-hidden="true" />
           </div>
@@ -63,7 +62,7 @@ export default function AboutPage() {
           <span className={`${LABEL} lg:col-span-2 lg:pt-5 text-brand-on-surface-variant`}>Our philosophy</span>
           <Heading
             as="p"
-            lines="We take time to listen before we begin. The result is never a trend imposed on you. It is simply you, at your most polished."
+            lines="We listen first. Then we cut, colour and style for the person in the chair, not for the trend of the month."
             className={`${DISPLAY} lg:col-span-10 text-[clamp(28px,3.9vw,56px)] leading-[1.22] text-brand-mulberry-wine`}
           />
         </div>
@@ -73,7 +72,7 @@ export default function AboutPage() {
       <section className={`bg-brand-surface ${SECTION}`}>
         <div className={`${CONTAINER} grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-12`}>
           <div className="lg:col-span-5 lg:sticky lg:top-[108px] lg:self-start flex flex-col gap-10">
-            <Heading lines="How we approach beauty and care" className={H2} />
+            <Heading lines="How a visit works" className={H2} />
             <div className="unveil relative w-full aspect-[4/3] overflow-hidden bg-brand-champagne-blush">
               <Image src="/images/photo-hair.jpg" alt="Model with long, high-shine brunette layers" fill sizes="(max-width: 1024px) 100vw, 480px" className="pan object-cover object-[50%_22%]" />
             </div>
@@ -109,8 +108,8 @@ export default function AboutPage() {
         <div className={`${CONTAINER} py-16 md:py-24 grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-12`}>
           <Heading lines="Room to breathe" className={`${H2} lg:col-span-5`} />
           <p className={`reveal ${LEAD} lg:col-span-6 lg:col-start-7`}>
-            Tall arched mirrors, soft light on pale stone, and deep velvet chairs set well apart. The studio is quiet by
-            design, so an hour here feels like time returned to you, whether you came for a trim or a wedding morning.
+            Tall arched mirrors, soft light on pale stone and deep velvet chairs with space between them. It is a quiet
+            room on purpose, whether you are in for a quick trim or a wedding morning.
           </p>
         </div>
       </section>

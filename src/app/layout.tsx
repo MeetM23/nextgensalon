@@ -29,9 +29,9 @@ const lato = localFont({
 });
 
 export const metadata: Metadata = {
-  title: "NextGen Salon — Luxury Hair & Beauty Studio | Bodakdev, Ahmedabad",
+  title: "NextGen Salon — Hair, Skin, Bridal & Grooming | Bodakdev, Ahmedabad",
   description:
-    "Refined, warm and quietly confident. Expert hair, skin, makeup and nail artistry in Bodakdev, Ahmedabad.",
+    "Hair, colour, skin, nails, bridal makeup and men's grooming under one roof in Bodakdev, Ahmedabad. Open daily, 10:00 AM to 8:30 PM.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

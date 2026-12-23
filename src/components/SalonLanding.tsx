@@ -47,10 +47,10 @@ const STATS = [
 
 /* The NextGen Difference — one short line each, so the section scans at a glance */
 const PILLARS = [
-  { title: "Tailored to you", copy: "Cuts mapped to your face shape and natural growth." },
-  { title: "Botanical care", copy: "Ammonia-free colour that leaves hair stronger." },
-  { title: "For women & men", copy: "Editorial artistry and precise grooming, one calm studio." },
-  { title: "Never rushed", copy: "One artist, one guest, a free consultation every time." },
+  { title: "Built around you", copy: "Cuts mapped to your face shape and the way your hair grows." },
+  { title: "Botanical care", copy: "Ammonia-free colour, with bond-building care to keep hair strong." },
+  { title: "For women & men", copy: "Two full menus, one studio. Bring whoever you like." },
+  { title: "Never rushed", copy: "One artist, one guest, and a free consultation every time." },
 ];
 
 const ARTISTS = [
@@ -58,7 +58,7 @@ const ARTISTS = [
     name: "Ananya Desai",
     role: "Creative Director",
     specialty: "Precision cuts & dimensional colour",
-    note: "Architectural cuts, balayage and colour correction.",
+    note: "Precision cuts, balayage and colour correction.",
     image: "/images/artist-ananya.jpg",
     position: "object-top",
     service: "Haircuts & Styling" as ServiceOption,
@@ -67,7 +67,7 @@ const ARTISTS = [
     name: "Rohan Mehta",
     role: "Senior Style Director",
     specialty: "Men's grooming & texture",
-    note: "Tailored men's cuts, beard sculpting and scalp rituals.",
+    note: "Tailored men's cuts, beard sculpting and scalp care.",
     image: "/images/artist-rohan.jpg",
     position: "object-center",
     service: "Haircuts & Styling" as ServiceOption,
@@ -235,10 +235,10 @@ export default function SalonLanding({ page = "home" }: { page?: "home" | "servi
           <div className={CONTAINER}>
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-14 lg:gap-12">
               <div className="lg:col-span-7 flex flex-col gap-8">
-                <Eyebrow>The NextGen Difference</Eyebrow>
-                <Heading lines={["Refined, warm and", "quietly confident."]} className={`${DISPLAY} text-[clamp(36px,5vw,72px)] text-brand-mulberry-wine`} />
+                <Eyebrow>Why NextGen</Eyebrow>
+                <Heading lines={["We ask first.", "Then we get to work."]} className={`${DISPLAY} text-[clamp(36px,5vw,72px)] text-brand-mulberry-wine`} />
                 <p className={`reveal ${LEAD} max-w-[460px]`}>
-                  We design every visit for results that last, not for speed.
+                  Every visit starts with a conversation, so what you leave with actually works for you.
                 </p>
               </div>
 
@@ -290,13 +290,13 @@ export default function SalonLanding({ page = "home" }: { page?: "home" | "servi
               <Eyebrow>Our Story</Eyebrow>
               <Heading lines={["Beauty is personal.", "So is every visit."]} className={H2} />
               <p className={`reveal ${LEAD}`}>
-                NextGen Salon pairs the calm of a luxury studio with a modern, forward-looking spirit.
-                Hair, skin, makeup and nails live together under one roof in Bodakdev — so your whole
-                ritual flows, unhurried, from one expert hand to the next.
+                NextGen Salon is a hair and beauty studio in Bodakdev with everything under one roof:
+                hair, skin, makeup and nails. Come for one thing or make a day of it, without changing
+                address.
               </p>
               <p className={`reveal ${BODY}`}>
-                We take time to listen before we begin. The result is never a trend imposed on you; it
-                is simply you, at your most polished.
+                We listen before we pick up the scissors. You won&rsquo;t get a trend pushed on you.
+                You&rsquo;ll get a look that suits you, done properly.
               </p>
               <div className={`reveal flex flex-wrap items-center justify-between gap-6 pt-6 border-t ${HAIR}`}>
                 <div className="flex items-center gap-4">
@@ -337,11 +337,11 @@ export default function SalonLanding({ page = "home" }: { page?: "home" | "servi
             </div>
 
             <div className="lg:col-span-6 lg:col-start-7 flex flex-col gap-8">
-              <Eyebrow>The Atelier</Eyebrow>
-              <Heading lines="Artists who listen before they lift a shear." className={H2} />
+              <Eyebrow>The Artists</Eyebrow>
+              <Heading lines="Choose your artist." className={H2} />
               <p className={`reveal ${BODY} max-w-[520px]`}>
-                Every visit begins with feeling understood. Choose an artist below to book with them
-                directly, or let our concierge match you.
+                Each of our artists has a speciality. Pick a name to book with them directly, or let
+                us match you to the right one.
               </p>
 
               <ul className={`reveal border-b ${HAIR}`}>
@@ -385,8 +385,8 @@ export default function SalonLanding({ page = "home" }: { page?: "home" | "servi
           <div className={CONTAINER}>
             <div className="flex flex-wrap items-end justify-between gap-6">
               <div className="flex flex-col gap-6">
-                <Eyebrow tone="light">Guest Transformations</Eyebrow>
-                <Heading lines="Real voices from our chairs." className={`${H2} !text-brand-champagne-blush`} />
+                <Eyebrow tone="light">Guest Reviews</Eyebrow>
+                <Heading lines="Straight from the chair." className={`${H2} !text-brand-champagne-blush`} />
               </div>
               <div className="flex items-center gap-3 shrink-0">
                 {([
@@ -433,7 +433,7 @@ export default function SalonLanding({ page = "home" }: { page?: "home" | "servi
                     <span className="font-brand-body text-[15px] text-brand-champagne-blush/75">{REVIEWS[review].treatment}</span>
                   </span>
                   <button type="button" onClick={() => bookRitual(REVIEWS[review].treatmentId)} className={`${BTN_BLUSH} px-7 py-4`}>
-                    Book this exact ritual
+                    Book this treatment
                     <ArrowRight className="w-4 h-4" />
                   </button>
                 </figcaption>
@@ -475,15 +475,15 @@ export default function SalonLanding({ page = "home" }: { page?: "home" | "servi
           <div className={CONTAINER}>
             <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-8">
               <div className="flex flex-col gap-6">
-                <Eyebrow>Unisex Lookbook</Eyebrow>
-                <Heading lines="Signature transformations." className={H2} />
+                <Eyebrow>The Lookbook</Eyebrow>
+                <Heading lines="See a look. Make it yours." className={H2} />
                 <p className={`reveal ${BODY} max-w-[480px]`}>
-                  Love a look? Enquire on WhatsApp and our artists will tailor it to your hair, skin and occasion.
+                  Spotted one you like? Message us on WhatsApp and we&rsquo;ll adapt it to your hair, skin and occasion.
                 </p>
               </div>
               <div className="reveal flex flex-wrap items-center gap-x-8 gap-y-4">
                 <Link href="/gallery" className={TEXT_LINK}>
-                  <span className="link-line pb-1">See the full gallery</span>
+                  <span className="link-line pb-1">View the gallery</span>
                   <ArrowRight />
                 </Link>
                 <button type="button" onClick={() => openBooking()} className={`${BTN_WINE} px-8 py-4`}>
@@ -507,7 +507,7 @@ export default function SalonLanding({ page = "home" }: { page?: "home" | "servi
                         target="_blank"
                         rel="noopener noreferrer"
                         aria-label={`Enquire about ${l.title} on WhatsApp`}
-                        className={`shrink-0 inline-flex items-center gap-2 py-1 ${LABEL} text-brand-mulberry-wine`}
+                        className={`shrink-0 inline-flex items-center gap-2 py-1 max-lg:relative max-lg:after:absolute max-lg:after:-inset-3 max-lg:after:content-[''] ${LABEL} text-brand-mulberry-wine`}
                       >
                         <WhatsAppIcon className="w-4 h-4" />
                         <span className="link-line pb-0.5 hidden sm:inline">Enquire</span>
@@ -532,7 +532,7 @@ export default function SalonLanding({ page = "home" }: { page?: "home" | "servi
             <div className="px-6 md:px-12 lg:px-16 xl:px-24 py-16 lg:py-24 flex flex-col justify-center gap-9">
               <div className="flex flex-col gap-7">
                 <Eyebrow>Visit the Studio</Eyebrow>
-                <Heading lines={["Calm & welcoming,", "in Bodakdev."]} className={H2} />
+                <Heading lines={["See you", "in Bodakdev."]} className={H2} />
               </div>
 
               <dl className={`reveal border-b ${HAIR}`}>
@@ -541,7 +541,7 @@ export default function SalonLanding({ page = "home" }: { page?: "home" | "servi
                   { k: "Hours", v: "Open daily · 10:00 AM – 8:30 PM" },
                   { k: "Telephone", v: PHONE_DISPLAY, href: PHONE_HREF },
                 ].map((row) => (
-                  <div key={row.k} className={`grid grid-cols-[110px_1fr] gap-6 py-5 border-t ${HAIR}`}>
+                  <div key={row.k} className={`grid grid-cols-1 gap-1.5 sm:grid-cols-[110px_1fr] sm:gap-6 py-5 border-t ${HAIR}`}>
                     <dt className={`${LABEL} text-brand-on-surface-variant pt-1`}>{row.k}</dt>
                     <dd className="font-brand-body text-[16px] leading-[1.7] text-brand-on-surface tabular-nums">
                       {row.href ? (
@@ -572,11 +572,11 @@ export default function SalonLanding({ page = "home" }: { page?: "home" | "servi
         <section id="contact" className={`scroll-mt-[68px] bg-brand-surface ${SECTION}`}>
           <div className={`${CONTAINER} grid grid-cols-1 lg:grid-cols-12 gap-16`}>
             <div className="lg:col-span-5 flex flex-col gap-8">
-              <Eyebrow>Concierge</Eyebrow>
-              <Heading lines="Begin your visit." className={H2} />
+              <Eyebrow>Get in Touch</Eyebrow>
+              <Heading lines="Talk to us." className={H2} />
               <p className={`reveal ${BODY} max-w-[400px]`}>
-                Questions about bridal packages, treatments or availability? Leave a note and our
-                concierge will be in touch within the day.
+                Bridal packages, treatments, availability, anything at all. Leave a note and
+                we&rsquo;ll be in touch within the day.
               </p>
               <div className="reveal flex flex-col gap-3 pt-2">
                 <span className={`${LABEL} text-brand-on-surface-variant`}>Or call us</span>
@@ -597,11 +597,11 @@ export default function SalonLanding({ page = "home" }: { page?: "home" | "servi
                 >
                   <div>
                     <label htmlFor="inq-name" className={FIELD_LABEL}>Name</label>
-                    <input id="inq-name" required value={inquiryName} onChange={(e) => setInquiryName(e.target.value)} placeholder="Your full name" className={FIELD} />
+                    <input id="inq-name" autoComplete="name" required value={inquiryName} onChange={(e) => setInquiryName(e.target.value)} placeholder="Your full name" className={FIELD} />
                   </div>
                   <div>
                     <label htmlFor="inq-phone" className={FIELD_LABEL}>Phone</label>
-                    <input id="inq-phone" type="tel" required placeholder="+91" className={FIELD} />
+                    <input id="inq-phone" type="tel" inputMode="tel" autoComplete="tel" required placeholder="+91" className={FIELD} />
                   </div>
                   <div className="sm:col-span-2">
                     <label htmlFor="inq-service" className={FIELD_LABEL}>Interested in</label>
@@ -629,7 +629,7 @@ export default function SalonLanding({ page = "home" }: { page?: "home" | "servi
                 <div className="fade-swap flex flex-col items-start gap-6 py-10">
                   <Image src="/images/monogram-wine.png" alt="" width={504} height={518} className="w-12 h-auto" />
                   <p className={`${DISPLAY} text-[32px] text-brand-mulberry-wine`}>Thank you, {inquiryName}.</p>
-                  <p className={BODY}>Our Bodakdev concierge will be in touch shortly.</p>
+                  <p className={BODY}>We will be in touch shortly.</p>
                 </div>
               )}
             </div>
@@ -694,12 +694,12 @@ export default function SalonLanding({ page = "home" }: { page?: "home" | "servi
             <div className="px-8 md:px-12 pt-12 pb-12 flex-1 flex flex-col">
               {!bookingSubmitted ? (
                 <>
-                  <Eyebrow>Reservations</Eyebrow>
+                  <Eyebrow>Book a Visit</Eyebrow>
                   <h3 id="booking-title" className={`${DISPLAY} mt-6 text-[40px] text-brand-mulberry-wine`}>
-                    Book your appointment.
+                    Book your visit.
                   </h3>
                   <p className={`${BODY} mt-4`}>
-                    Share a few details and our concierge will confirm your time personally.
+                    A few details is all we need. We&rsquo;ll confirm your time personally.
                   </p>
 
                   <form
@@ -760,12 +760,12 @@ export default function SalonLanding({ page = "home" }: { page?: "home" | "servi
                       </div>
                       <div>
                         <label htmlFor="bk-phone" className={FIELD_LABEL}>Phone</label>
-                        <input id="bk-phone" type="tel" required placeholder="+91" className={FIELD} />
+                        <input id="bk-phone" type="tel" inputMode="tel" autoComplete="tel" required placeholder="+91" className={FIELD} />
                       </div>
                     </div>
                     <div>
                       <label htmlFor="bk-name" className={FIELD_LABEL}>Name</label>
-                      <input id="bk-name" required value={bookingName} onChange={(e) => setBookingName(e.target.value)} placeholder="Your full name" className={FIELD} />
+                      <input id="bk-name" autoComplete="name" required value={bookingName} onChange={(e) => setBookingName(e.target.value)} placeholder="Your full name" className={FIELD} />
                     </div>
                     <button type="submit" className={`${BTN_WINE} mt-4 w-full py-5`}>
                       Request Appointment
@@ -789,7 +789,7 @@ export default function SalonLanding({ page = "home" }: { page?: "home" | "servi
 
               <div className="mt-auto pt-14 flex flex-col gap-2">
                 <span className={`${LABEL} text-brand-on-surface-variant`}>Prefer to talk?</span>
-                <a href={PHONE_HREF} className="font-brand-body text-base text-brand-mulberry-wine tabular-nums link-line self-start pb-0.5">
+                <a href={PHONE_HREF} className="font-brand-body text-base text-brand-mulberry-wine tabular-nums link-line self-start pb-0.5 max-lg:relative max-lg:after:absolute max-lg:after:-inset-y-3 max-lg:after:-inset-x-2 max-lg:after:content-['']">
                   {PHONE_DISPLAY}
                 </a>
               </div>

@@ -180,7 +180,7 @@ export function BookingForm({ initialArtist = "any", initialTreatment }: { initi
               <span className={`shrink-0 w-6 h-6 rounded-full border flex items-center justify-center transition-colors duration-300 ${unsure ? "bg-brand-mulberry-wine border-brand-mulberry-wine text-brand-champagne-blush" : "border-brand-mulberry-wine/60 text-transparent"}`}>
                 <Check className="w-3.5 h-3.5" strokeWidth={1.8} autoAnimated={false} play={unsure} aria-hidden="true" />
               </span>
-              I&rsquo;m not sure yet, please advise me
+              I&rsquo;m not sure yet, help me choose
             </label>
           </div>
           <FieldError id={`${id}-service-e`}>{errors.service}</FieldError>
@@ -203,7 +203,7 @@ export function BookingForm({ initialArtist = "any", initialTreatment }: { initi
                   </span>
                   <span className="flex flex-col gap-1 px-4 py-4">
                     <span className="font-brand-headline text-[18px] leading-[1.2] text-brand-mulberry-wine">{a?.name ?? "Any artist"}</span>
-                    <span className="font-brand-body text-[13px] leading-[1.45] text-brand-on-surface-variant">{a?.specialty ?? "Let our concierge match you"}</span>
+                    <span className="font-brand-body text-[13px] leading-[1.45] text-brand-on-surface-variant">{a?.specialty ?? "We'll match you to the right one"}</span>
                   </span>
                 </label>
               );
@@ -272,12 +272,12 @@ export function BookingForm({ initialArtist = "any", initialTreatment }: { initi
             <li className="pt-3 font-brand-body text-[14px] text-brand-on-surface-variant">About {formatDuration(minutes)} in total</li>
           </ul>
         ) : (
-          <p className={`${BODY} mt-4 text-[15px]`}>{unsure ? "We will advise you on treatments." : "Your chosen treatments will appear here."}</p>
+          <p className={`${BODY} mt-4 text-[15px]`}>{unsure ? "We'll help you choose your treatments." : "Your chosen treatments will appear here."}</p>
         )}
         <dl className="mt-6 flex flex-col gap-3">
           {summary.filter((s) => s.v).map((s) => (
             <div key={s.k} className="grid grid-cols-[84px_1fr] items-baseline gap-3">
-              <dt className={`${LABEL} text-[10px] text-brand-on-surface-variant`}>{s.k}</dt>
+              <dt className={`${LABEL} max-lg:text-[11px] lg:text-[10px] text-brand-on-surface-variant`}>{s.k}</dt>
               <dd className="font-brand-body text-[15px] leading-[1.5] text-brand-mulberry-wine">{s.v}</dd>
             </div>
           ))}
@@ -287,7 +287,7 @@ export function BookingForm({ initialArtist = "any", initialTreatment }: { initi
           Send on WhatsApp
         </button>
         <p className={`${BODY} mt-4 text-[14px] leading-[1.6]`}>
-          Opens WhatsApp with your request written out. It is a request, not a confirmed booking, until our concierge replies.
+          Opens WhatsApp with your request written out. It is a request, not a confirmed booking, until we reply.
         </p>
       </aside>
     </form>

@@ -14,12 +14,12 @@ export const metadata: Metadata = {
 
 /* "What are you coming in for?" matched to the artists' published specialties */
 const EXPERTISE: Array<{ need: string; artist: ArtistId; treatment?: string }> = [
-  { need: "An architectural cut", artist: "ananya", treatment: "w-cut" },
+  { need: "A precision cut", artist: "ananya", treatment: "w-cut" },
   { need: "Balayage", artist: "ananya", treatment: "w-balayage" },
   { need: "Colour correction", artist: "ananya" },
   { need: "A tailored cut for men", artist: "rohan", treatment: "m-cut" },
   { need: "Beard sculpting", artist: "rohan", treatment: "m-beard" },
-  { need: "A scalp ritual", artist: "rohan", treatment: "m-scalp" },
+  { need: "A scalp detox", artist: "rohan", treatment: "m-scalp" },
   { need: "Bridal makeup and a trial", artist: "meera", treatment: "w-bridal" },
   { need: "HD occasion makeup", artist: "meera", treatment: "w-party" },
   { need: "Skin prep before an event", artist: "meera" },
@@ -61,8 +61,8 @@ export default function ArtistsPage() {
       <section className="bg-brand-surface pt-[148px] lg:pt-[184px] pb-20 md:pb-28">
         <div className={CONTAINER}>
           <div className="flex flex-col gap-8 max-w-[1000px]">
-            <div className="hero-rise"><Eyebrow>The Atelier</Eyebrow></div>
-            <Heading as="h1" mode="load" lines="Artists who listen before they lift a shear." className={H1} />
+            <div className="hero-rise"><Eyebrow>The Artists</Eyebrow></div>
+            <Heading as="h1" mode="load" lines="Meet the people behind the chairs." className={H1} />
           </div>
           <ul className="group/wall mt-12 lg:mt-20 flex sm:grid sm:grid-cols-3 gap-4 sm:gap-6 lg:gap-10 items-start overflow-x-auto sm:overflow-visible snap-x snap-mandatory no-scrollbar -mx-6 px-6 sm:mx-0 sm:px-0 scroll-px-6">
             {WALL.map(({ artist: a, step }, i) => (
@@ -92,9 +92,8 @@ export default function ArtistsPage() {
         <div className={`${CONTAINER} grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12`}>
           <Heading lines="One artist, one guest, from hello to finish" className={`${H2} lg:col-span-6`} />
           <p className={`reveal ${LEAD} lg:col-span-5 lg:col-start-8`}>
-            Every visit begins with feeling understood. Three artists lead the studio, each with a craft of their own:
-            cut and colour, men&rsquo;s grooming, and bridal and beauty. Choose the one who suits what you have in mind,
-            or let our concierge match you.
+            Three artists lead the studio, each with a speciality of their own: cut and colour, men&rsquo;s grooming,
+            and bridal and beauty. Book the one who fits what you have in mind, or ask us to match you.
           </p>
         </div>
       </section>
@@ -110,11 +109,11 @@ export default function ArtistsPage() {
             <Heading lines={ananya.name} className={NAME} />
           </div>
           <p className={`reveal ${LEAD} max-w-[500px]`}>
-            Ananya founded NextGen Salon and sets its creative direction. The focus is structure and light: cuts shaped to
-            your bone structure and natural fall, and hand-painted colour that grows out softly.
+            Ananya founded NextGen Salon and leads its creative direction. The specialities are cut and colour: cuts
+            shaped to your bone structure and the way your hair falls, and hand-painted colour that grows out softly.
           </p>
           <ul className={`reveal max-w-[500px] border-b ${HAIR}`}>
-            {["Architectural cuts", "Balayage & dimensional colour", "Colour correction"].map((s) => (
+            {["Precision cuts", "Balayage & dimensional colour", "Colour correction"].map((s) => (
               <li key={s} className={`py-4 border-t ${HAIR} font-brand-headline text-[21px] leading-tight text-brand-mulberry-wine`}>{s}</li>
             ))}
           </ul>
@@ -135,7 +134,7 @@ export default function ArtistsPage() {
               time you want to spend on it in the morning, and ends with a styling lesson so it works at home too.
             </p>
             <p className={`reveal ${DISPLAY} text-[24px] sm:text-[30px] leading-[1.3] text-brand-mulberry-wine`}>
-              Tailored cuts, beard sculpting and scalp rituals.
+              Tailored cuts, beard sculpting and scalp care.
             </p>
             <ArtistActions artist={rohan} />
           </div>
@@ -161,7 +160,7 @@ export default function ArtistsPage() {
               makeup on the day looks like skin.
             </p>
             <p className={BODY}>
-              Specialties are bridal trials, skin-true HD makeup and sculptural updos.
+              Specialities: bridal trials, HD makeup that looks like skin, and sculpted updos.
             </p>
           </div>
         </div>
@@ -175,7 +174,7 @@ export default function ArtistsPage() {
             <Heading lines="What are you coming in for?" className={H2} />
             <p className={BODY}>
               Pick what you have in mind and we will start your request with the right artist. For facials, nails and anything
-              else, our concierge will match you.
+              else, we will match you.
             </p>
           </div>
           <ul className={`lg:col-span-7 lg:col-start-6 border-b ${HAIR}`}>
@@ -207,9 +206,9 @@ export default function ArtistsPage() {
 
       <Invitation
         title="Ready when you are"
-        copy="Tell us what you would like and when. Our concierge will reply personally to agree a time."
-        primary={{ href: "/book", label: "Book an Appointment" }}
-        secondary={{ href: "/gallery", label: "See the Gallery" }}
+        copy="Tell us what you would like and when. We will reply personally to agree a time."
+        primary={{ href: "/book", label: "Book a Visit" }}
+        secondary={{ href: "/gallery", label: "View the Gallery" }}
       />
     </>
   );

@@ -7,7 +7,7 @@ import { CONTAINER, Eyebrow, H1, HAIR, Heading, LEAD } from "@/components/site/u
 export const metadata: Metadata = {
   title: "Book an Appointment | NextGen Salon, Bodakdev, Ahmedabad",
   description:
-    "Request an appointment at NextGen Salon: choose your treatments, artist, date and time, and our concierge will reply personally to confirm.",
+    "Request an appointment at NextGen Salon: choose your treatments, artist, date and time, and we will reply personally to confirm.",
 };
 
 export default function BookPage() {
@@ -18,11 +18,11 @@ export default function BookPage() {
         <div className={CONTAINER}>
           <div className={`grid grid-cols-1 lg:grid-cols-12 gap-x-12 gap-y-8 items-end pb-12 md:pb-16 border-b ${HAIR}`}>
             <div className="lg:col-span-7 flex flex-col gap-8">
-              <div className="hero-rise"><Eyebrow>Reservations</Eyebrow></div>
-              <Heading as="h1" mode="load" lines="Begin your visit." className={H1} />
+              <div className="hero-rise"><Eyebrow>Book a Visit</Eyebrow></div>
+              <Heading as="h1" mode="load" lines="Book your visit." className={H1} />
             </div>
             <p className={`hero-rise ${LEAD} lg:col-span-5 lg:pb-3`} style={{ animationDelay: "450ms" }}>
-              Tell us what you have in mind and when suits you. Our concierge will reply personally to agree your time.
+              Pick your treatments, your artist and a time that suits. We will reply personally to confirm.
               Prefer to talk? Call{" "}
               <a href={PHONE_HREF} className="font-normal text-brand-mulberry-wine underline underline-offset-4 tabular-nums whitespace-nowrap">{PHONE_DISPLAY}</a>.
             </p>

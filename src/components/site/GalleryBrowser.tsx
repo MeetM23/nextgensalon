@@ -115,7 +115,7 @@ export function GalleryBrowser({ filter: fromUrl }: { filter: Filter }) {
               <h2 className={H2}>{category.heading ?? category.label}</h2>
               <p className={`${BODY} max-w-[420px]`}>{category.blurb}</p>
               <Link href={category.treatment ? `/book?treatment=${category.treatment}` : "/visit"} className={`${BTN_WINE} mt-2 px-8 py-4`}>
-                {category.treatment ? "Book This Craft" : "Plan Your Visit"}
+                {category.treatment ? "Book This Service" : "Plan Your Visit"}
               </Link>
             </div>
           </div>

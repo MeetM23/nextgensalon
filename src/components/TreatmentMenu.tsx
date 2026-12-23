@@ -36,7 +36,7 @@ export const TREATMENTS: Treatment[] = [
     category: "Cut & Style",
     name: "Precision Cut & Silk Blow-dry",
     description:
-      "A cut mapped to your bone structure and natural fall, so it grows out beautifully for weeks. Finished with a glossy, movement-rich blow-dry.",
+      "A cut planned around your bone structure and the way your hair falls, so it keeps its shape as it grows out. Finished with a glossy blow-dry with plenty of movement.",
     duration: 75,
     image: "/images/look-hair.jpg",
     tags: ["Haircut", "Blow-dry"],
@@ -47,7 +47,7 @@ export const TREATMENTS: Treatment[] = [
     category: "Cut & Style",
     name: "Signature Botanical Blowout",
     description:
-      "A humidity-resistant silk finish with camellia mist and round-brush volume engineered to last through Ahmedabad weather.",
+      "Round-brush volume and a smooth, silky finish, set with camellia mist to resist humidity. Built to hold up in Ahmedabad weather.",
     duration: 50,
     image: "/images/photo-hair.jpg",
     tags: ["Blow-dry"],
@@ -58,7 +58,7 @@ export const TREATMENTS: Treatment[] = [
     category: "Colour & Care",
     name: "Hand-painted Dimensional Balayage",
     description:
-      "Sun-diffused ribbons of colour painted freehand for soft, seamless regrowth — protected throughout with bond-building care.",
+      "Colour painted freehand in soft, sunlit ribbons, so it grows out without a harsh line. Bond-building care protects your hair throughout.",
     duration: 180,
     image: "/images/photo-hair.jpg",
     tags: ["Balayage", "Ammonia-Free"],
@@ -69,7 +69,7 @@ export const TREATMENTS: Treatment[] = [
     category: "Colour & Care",
     name: "Gloss & Tone Refresh",
     description:
-      "An ammonia-free translucent glaze that neutralises brassiness, seals the cuticle and restores a mirror-like shine.",
+      "An ammonia-free glaze for colour that has turned brassy or dull. It tones down the brass, seals the cuticle and brings back a mirror-like shine.",
     duration: 60,
     image: "/images/look-hair.jpg",
     tags: ["Ammonia-Free"],
@@ -80,7 +80,7 @@ export const TREATMENTS: Treatment[] = [
     category: "Colour & Care",
     name: "Keratin Smoothing Ritual",
     description:
-      "Frizz-taming keratin infusion that leaves hair soft, manageable and naturally smooth for up to four months.",
+      "A keratin treatment for hair that frizzes easily. It leaves hair soft, smooth and easier to manage for up to four months.",
     duration: 150,
     image: "/images/photo-hair.jpg",
     tags: ["Keratin"],
@@ -91,7 +91,7 @@ export const TREATMENTS: Treatment[] = [
     category: "Skin",
     name: "Botanical Hydra-Glow Facial",
     description:
-      "Deep cleanse, gentle exfoliation and layered hydration with botanical serums for calm, luminous, camera-ready skin.",
+      "A deep cleanse, gentle exfoliation and layers of hydration with botanical serums. Skin comes out calm, glowing and ready for the camera.",
     duration: 75,
     image: "/images/photo-skin.jpg",
     tags: ["Facial"],
@@ -102,7 +102,7 @@ export const TREATMENTS: Treatment[] = [
     category: "Nails",
     name: "Gel Manicure & Nail Art",
     description:
-      "Cuticle care, shaping and a long-wear gel finish, with optional minimal art or delicate foil accents.",
+      "Cuticle care, shaping and a long-wear gel finish. Keep it clean, or add minimal art or fine foil accents.",
     duration: 60,
     image: "/images/proto-nails.jpg",
     tags: ["Gel Nails"],
@@ -113,7 +113,7 @@ export const TREATMENTS: Treatment[] = [
     category: "Bridal & Events",
     name: "Bridal Makeup & Hair Suite",
     description:
-      "Private trial, skin prep and skin-true HD makeup with a sculptural updo and dupatta draping on the day.",
+      "Starts with a private trial, so nothing is left to the wedding morning. On the day: skin prep, HD makeup that looks like skin, a sculpted updo and dupatta draping.",
     duration: 180,
     image: "/images/look-bridal.jpg",
     tags: ["Bridal"],
@@ -124,7 +124,7 @@ export const TREATMENTS: Treatment[] = [
     category: "Bridal & Events",
     name: "Occasion Glam Makeup",
     description:
-      "Soft-glam makeup and styled hair for receptions, sangeet and celebrations — luminous in person and on camera.",
+      "Soft-glam makeup and styled hair for receptions, sangeets and celebrations. Made to look as good in person as it does on camera.",
     duration: 90,
     image: "/images/photo-bridal.jpg",
     tags: ["Bridal"],
@@ -137,7 +137,7 @@ export const TREATMENTS: Treatment[] = [
     category: "Cut & Style",
     name: "Tailored Haircut & Style",
     description:
-      "A consultation-led cut shaped to your face, texture and routine, finished with a wash and a styling lesson.",
+      "We talk first, then cut to suit your face, your hair's texture and your routine. Includes a wash and a quick lesson in styling it yourself.",
     duration: 45,
     image: "/images/photo-men.jpg",
     tags: ["Haircut"],
@@ -148,7 +148,7 @@ export const TREATMENTS: Treatment[] = [
     category: "Beard & Grooming",
     name: "Beard Sculpt & Hot Towel Ritual",
     description:
-      "Precise beard shaping and line-up with a hot-towel steam, conditioning oil and a calming face massage.",
+      "A precise beard shape and line-up, followed by a hot-towel steam, conditioning oil and a calming face massage.",
     duration: 30,
     image: "/images/photo-men.jpg",
     tags: ["Beard"],
@@ -159,7 +159,7 @@ export const TREATMENTS: Treatment[] = [
     category: "Colour & Scalp",
     name: "Natural Grey Blending",
     description:
-      "Subtle, low-maintenance colour that softens grey without a flat, dyed look — fades gracefully over time.",
+      "Low-maintenance colour that softens grey without the flat, dyed look. It fades out gradually over time.",
     duration: 60,
     image: "/images/photo-men.jpg",
     tags: ["Grey Blending", "Ammonia-Free"],
@@ -170,7 +170,7 @@ export const TREATMENTS: Treatment[] = [
     category: "Colour & Scalp",
     name: "Scalp Detox & Spa",
     description:
-      "Micro-mist steam, clarifying clay and an acupressure massage to rebalance the scalp and refresh thinning hair.",
+      "Micro-mist steam, a clarifying clay and an acupressure massage. A reset for the scalp and a refresh for thinning hair.",
     duration: 60,
     image: "/images/proto-studio.jpg",
     tags: ["Scalp Spa"],
@@ -181,7 +181,7 @@ export const TREATMENTS: Treatment[] = [
     category: "Skin",
     name: "Deep-Cleanse Grooming Facial",
     description:
-      "Purifying cleanse, extraction and a mattifying mask designed for men's skin, razor bumps and city pollution.",
+      "A purifying cleanse, extraction and a mattifying mask, designed for men's skin and for dealing with razor bumps and city pollution.",
     duration: 60,
     image: "/images/photo-men.jpg",
     tags: ["Facial"],
@@ -192,7 +192,7 @@ export const TREATMENTS: Treatment[] = [
     category: "Groom & Events",
     name: "Groom's Wedding Package",
     description:
-      "Haircut, beard sculpt, facial and HD grooming makeup on the day, so you look composed in every photograph.",
+      "Haircut, beard sculpt, facial and HD grooming makeup on the day. Everything handled, so you look composed in every photograph.",
     duration: 150,
     image: "/images/photo-men.jpg",
     tags: ["Groom", "Beard"],
@@ -231,9 +231,9 @@ const MAX_DURATIONS = [
 ] as const;
 
 const SORTS: Array<{ key: SortKey; label: string }> = [
-  { key: "curated", label: "Curated Order" },
-  { key: "duration", label: "Shortest Time First" },
-  { key: "duration-desc", label: "Longest Ritual First" },
+  { key: "curated", label: "Recommended" },
+  { key: "duration", label: "Shortest First" },
+  { key: "duration-desc", label: "Longest First" },
 ];
 
 type DurationKey = (typeof MAX_DURATIONS)[number]["key"];
@@ -386,14 +386,14 @@ export default function TreatmentMenu({
           <div className="flex flex-col gap-6">
             <div className="flex items-center gap-4">
               <span className="block h-px w-8 bg-brand-eucalyptus" aria-hidden="true" />
-              <span className="font-brand-eyebrow text-brand-eyebrow uppercase text-brand-on-surface-variant">Unisex Treatment Menu</span>
+              <span className="font-brand-eyebrow text-brand-eyebrow uppercase text-brand-on-surface-variant">The Treatment Menu</span>
             </div>
             <h2 className="font-brand-display font-normal leading-[1.1] tracking-[-0.015em] text-[clamp(32px,3.9vw,54px)] text-brand-mulberry-wine text-balance">
-              Crafted for Women &amp; Men
+              Build your visit.
             </h2>
             <p className="font-brand-body text-[16px] leading-[1.7] text-brand-on-surface-variant max-w-[520px] text-pretty">
-              Choose your rituals, enquire on WhatsApp or build your visit in a tap. Every treatment begins with a
-              complimentary consultation.
+              Add what you like to your visit, or ask about any treatment on WhatsApp. Every one starts with a
+              free consultation.
             </p>
           </div>
 
@@ -590,7 +590,7 @@ export default function TreatmentMenu({
                 <button
                   type="button"
                   onClick={() => setExpanded((e) => !e)}
-                  className={`${LABEL} text-brand-mulberry-wine link-line pb-1 cursor-pointer shrink-0`}
+                  className={`${LABEL} max-lg:relative max-lg:after:absolute max-lg:after:-inset-y-3 max-lg:after:-inset-x-2 max-lg:after:content-[''] text-brand-mulberry-wine link-line pb-1 cursor-pointer shrink-0`}
                 >
                   {expanded ? "Collapse menu" : `View full menu (${results.length})`}
                 </button>
@@ -599,8 +599,8 @@ export default function TreatmentMenu({
           </>
         ) : (
           <div className={`mt-8 py-16 flex flex-col items-center text-center gap-4 border ${HAIR}`}>
-            <p className="font-brand-headline text-[24px] text-brand-mulberry-wine">No treatments match.</p>
-            <p className="font-brand-body text-[15px] text-brand-on-surface-variant">Try another word, or clear your filters.</p>
+            <p className="font-brand-headline text-[24px] text-brand-mulberry-wine">Nothing matches that yet.</p>
+            <p className="font-brand-body text-[15px] text-brand-on-surface-variant">Try a different word, or clear the filters.</p>
             <button type="button" onClick={resetAll} className={`${LABEL} text-brand-mulberry-wine link-line pb-1 cursor-pointer`}>
               Clear all
             </button>
@@ -651,19 +651,20 @@ function TreatmentCard({
         {t.description}
       </p>
 
-      <div className="mt-auto pt-5">
-        <div className={`pt-4 border-t ${HAIR} flex items-center justify-between gap-3`}>
+      {/* Narrow cards (phones, 2-up tablets): time + Enquire share a row and the
+          Add button takes its own full-width row; wide cards keep one row. */}
+      <div className="@container mt-auto pt-5">
+        <div className={`pt-4 border-t ${HAIR} flex flex-wrap items-center gap-x-2 gap-y-3`}>
           <span className="inline-flex items-center gap-1.5 font-brand-body text-[14px] text-brand-on-surface-variant whitespace-nowrap">
             <Clock className="w-3.5 h-3.5" strokeWidth={1.3} aria-hidden="true" />
             {formatDuration(t.duration)}
           </span>
-          <div className="flex items-center gap-2">
             <a
               href={whatsappLink(enquiryMessage([t.name]))}
               target="_blank"
               rel="noopener noreferrer"
               aria-label={`Enquire about ${t.name} on WhatsApp`}
-              className="shrink-0 inline-flex items-center gap-1.5 px-3 py-2 font-brand-label text-[11px] font-bold tracking-[0.14em] uppercase text-brand-mulberry-wine"
+              className="ml-auto shrink-0 inline-flex items-center gap-1.5 max-lg:min-h-11 pl-2 pr-0 @[20rem]:px-1.5 py-2 font-brand-label text-[11px] font-bold tracking-[0.14em] uppercase text-brand-mulberry-wine"
             >
               <WhatsAppIcon className="w-4 h-4" />
               <span className="link-line pb-0.5">Enquire</span>
@@ -673,7 +674,7 @@ function TreatmentCard({
             aria-pressed={added}
             aria-label={added ? `Remove ${t.name} from your visit` : `Add ${t.name} to your visit`}
             onClick={() => onToggle(t.id)}
-            className={`shrink-0 inline-flex items-center gap-1.5 px-3.5 py-2 border font-brand-label text-[11px] font-bold tracking-[0.14em] uppercase transition-colors duration-300 cursor-pointer ${
+            className={`w-full @[20rem]:w-auto shrink-0 inline-flex items-center justify-center gap-1.5 max-lg:min-h-11 px-3.5 py-2.5 @[20rem]:py-2 border font-brand-label text-[11px] font-bold tracking-[0.14em] uppercase transition-colors duration-300 cursor-pointer ${
               added
                 ? "bg-brand-mulberry-wine border-brand-mulberry-wine text-brand-champagne-blush hover:bg-brand-wine-80"
                 : "border-brand-mulberry-wine/40 text-brand-mulberry-wine hover:bg-brand-mulberry-wine hover:border-brand-mulberry-wine hover:text-brand-champagne-blush"
@@ -689,7 +690,6 @@ function TreatmentCard({
               <>+ Add to visit</>
             )}
           </button>
-          </div>
         </div>
       </div>
     </article>

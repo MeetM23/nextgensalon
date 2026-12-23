@@ -7,8 +7,8 @@ import type { CSSProperties, ReactNode } from "react";
  * components both import it.
  *
  * Type scale
- *   H1       page heroes only, fluid 44 → 92
- *   H2       section headings, fluid 32 → 54
+ *   H1       page heroes only, fluid 44 → 92 (36 → 44 on phones)
+ *   H2       section headings, fluid 32 → 54 (28 → 32 on phones)
  *   H3       item titles, 22 → 26
  *   LEAD     one opening paragraph per section, light, 18 → 20
  *   BODY     16 / 1.7
@@ -17,11 +17,11 @@ import type { CSSProperties, ReactNode } from "react";
 
 export const CONTAINER = "max-w-[1280px] mx-auto px-6 md:px-12";
 /** Vertical rhythm: one generous step between sections */
-export const SECTION = "py-20 md:py-28 lg:py-36";
+export const SECTION = "py-16 sm:py-20 md:py-28 lg:py-36";
 export const LABEL = "font-brand-eyebrow text-brand-label-md uppercase";
 export const DISPLAY = "font-brand-display font-normal leading-[1.06] tracking-[-0.015em] text-balance";
-export const H1 = `${DISPLAY} text-[clamp(44px,6.4vw,92px)] text-brand-mulberry-wine`;
-export const H2 = `${DISPLAY} leading-[1.1] text-[clamp(32px,3.9vw,54px)] text-brand-mulberry-wine`;
+export const H1 = `${DISPLAY} text-[clamp(36px,10.4vw,44px)] sm:text-[clamp(44px,6.4vw,92px)] text-brand-mulberry-wine`;
+export const H2 = `${DISPLAY} leading-[1.1] text-[clamp(28px,8.2vw,32px)] sm:text-[clamp(32px,3.9vw,54px)] text-brand-mulberry-wine`;
 export const H3 = "font-brand-headline text-[22px] sm:text-[26px] leading-[1.2] text-brand-mulberry-wine";
 export const LEAD = "font-brand-body font-light text-[18px] sm:text-[20px] leading-[1.6] text-brand-on-surface text-pretty";
 export const BODY = "font-brand-body text-[16px] leading-[1.7] text-brand-on-surface-variant text-pretty";
@@ -34,7 +34,9 @@ export const BTN_WINE = `${BTN} bg-brand-mulberry-wine text-brand-champagne-blus
 export const BTN_GHOST = `${BTN} [--sweep:var(--color-brand-mulberry-wine)] border border-brand-mulberry-wine/35 text-brand-mulberry-wine hover:text-brand-champagne-blush hover:border-brand-mulberry-wine focus-visible:text-brand-champagne-blush focus-visible:outline-brand-mulberry-wine`;
 /** On Wine only */
 export const BTN_BLUSH = `${BTN} [--sweep:var(--color-brand-eucalyptus)] bg-brand-champagne-blush text-brand-mulberry-wine focus-visible:outline-brand-champagne-blush`;
-export const TEXT_LINK = `${LABEL} group inline-flex items-center gap-3 text-brand-mulberry-wine cursor-pointer`;
+/** Phones and tablets: an unseen margin that brings a line of text up to a 44px touch target */
+export const TAP = "max-lg:relative max-lg:after:absolute max-lg:after:-inset-y-3 max-lg:after:-inset-x-2 max-lg:after:content-['']";
+export const TEXT_LINK = `${LABEL} ${TAP} group inline-flex items-center gap-3 text-brand-mulberry-wine cursor-pointer`;
 
 export const FIELD =
   "w-full bg-transparent border-0 border-b border-brand-mulberry-wine/60 rounded-none px-0 py-3 font-brand-body text-base text-brand-mulberry-wine placeholder:text-brand-wine-80 focus:border-brand-mulberry-wine focus:outline-none focus:ring-0 transition-colors duration-300 aria-invalid:border-brand-mulberry-wine aria-invalid:border-b-2";
@@ -119,7 +121,7 @@ export function Invitation({
       <div className={`${CONTAINER} py-20 md:py-28 flex flex-col items-center text-center gap-7`}>
         <Heading lines={title} className={`${H2} max-w-[760px]`} />
         <p className={`reveal ${BODY} max-w-[520px]`}>{copy}</p>
-        <div className="reveal flex flex-wrap justify-center gap-4 pt-2">
+        <div className="reveal flex flex-col sm:flex-row sm:flex-wrap justify-center gap-3 sm:gap-4 pt-2 w-full max-w-[340px] sm:w-auto sm:max-w-none">
           <Link href={primary.href} className={`${BTN_WINE} px-9 py-[18px]`}>{primary.label}</Link>
           {secondary && <Link href={secondary.href} className={`${BTN_GHOST} px-9 py-[18px]`}>{secondary.label}</Link>}
         </div>

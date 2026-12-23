@@ -34,7 +34,7 @@ const CHARACTERS: Character[] = [
     word: "Hair",
     index: "01",
     title: "Hair Artistry",
-    copy: "Precision cuts, dimensional colour and glossy blow-dries, shaped around you.",
+    copy: "Cuts shaped to your face, colour with real depth and blow-dries built to last.",
     src: "/images/models/hair-v3.png",
     alt: "Model with long, glossy dark waves",
     w: 829,
@@ -45,7 +45,7 @@ const CHARACTERS: Character[] = [
     word: "Skin",
     index: "02",
     title: "Skin & Nails",
-    copy: "Botanical facials for a rested glow, finished with immaculate nail artistry.",
+    copy: "Botanical facials for calm, glowing skin, and gel nails that go the distance.",
     src: "/images/models/skin-v3.png",
     alt: "Model with dewy, luminous skin and a blush-pink manicure",
     w: 773,
@@ -56,7 +56,7 @@ const CHARACTERS: Character[] = [
     word: "Bridal",
     index: "03",
     title: "Bridal & Occasion",
-    copy: "Skin-true HD makeup and sculptural updos that last from vows to the last dance.",
+    copy: "HD makeup that still looks like skin, and updos that hold to the last dance.",
     src: "/images/models/bridal-v3.png",
     alt: "Bride with HD makeup, a sculpted chignon and gold jhumkas",
     w: 746,
@@ -67,7 +67,7 @@ const CHARACTERS: Character[] = [
     word: "Grooming",
     index: "04",
     title: "Grooming for Men",
-    copy: "Tailored cuts, beard sculpting and hot-towel rituals, unhurried and precise.",
+    copy: "Tailored cuts, beard sculpting and hot-towel finishes. Sharp, simple, done right.",
     src: "/images/models/men-v3.png",
     alt: "Male model with a textured quiff, taper fade and sculpted beard",
     w: 828,
@@ -104,6 +104,8 @@ const easeSegment = (f: number) => {
 };
 const easeInOut = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
 const GLIDE_MS = 900;
+/* Phones get their own cover (PhoneCover); matches Tailwind's `md` breakpoint */
+const PHONE_QUERY = "(max-width: 767px)";
 
 type Pose = { x: number; y: number; s: number; o: number; z: number };
 type Stage = { W: number; H: number; panel: number };
@@ -177,7 +179,12 @@ function poseAt(anchor: number, i: number, st: Stage): Pose {
 export default function ScrollHero({ onBook }: { onBook: () => void }) {
   const sectionRef = useRef<HTMLElement>(null);
   /* a = continuous anchor position, 0 … ANCHORS-1 */
-  const [a, setA] = useState(0);
+  const [aRaw, setA] = useState(0);
+  /* Phones open on their own editorial cover (PhoneCover, in normal flow above the stage),
+     so their pinned story starts at the first craft: anchor 1 instead of the group portrait */
+  const [phone, setPhone] = useState(false);
+  const firstRef = useRef(0);
+  const a = phone ? Math.max(1, aRaw) : aRaw;
   /* Measured stage; the guests stay hidden until it is known, then make their entrance */
   const stageRef = useRef<HTMLDivElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
@@ -208,14 +215,16 @@ export default function ScrollHero({ onBook }: { onBook: () => void }) {
     };
     const anchorY = (anchor: number) => {
       const { top, travel } = geometry();
-      return Math.round(top + (travel * anchor) / (ANCHORS - 1));
+      const first = firstRef.current;
+      return Math.round(top + (travel * (anchor - first)) / (ANCHORS - 1 - first));
     };
-    /* position on the timeline (0 … ANCHORS-1), or null when the stage is not pinned */
+    /* position on the timeline (first anchor … ANCHORS-1), or null when the stage is not pinned */
     const position = () => {
       const { top, travel } = geometry();
       const y = window.scrollY;
       if (y < top - 2 || y > top + travel + 2) return null;
-      return clamp((y - top) / travel) * (ANCHORS - 1);
+      const first = firstRef.current;
+      return first + clamp((y - top) / travel) * (ANCHORS - 1 - first);
     };
 
     const glide = (anchor: number) => {
@@ -248,7 +257,7 @@ export default function ScrollHero({ onBook }: { onBook: () => void }) {
         if (pos === null) return false;
         target = dir > 0 ? Math.floor(pos + 0.05) + 1 : Math.ceil(pos - 0.05) - 1;
       }
-      if (target < 0 || target > ANCHORS - 1) return false;
+      if (target < firstRef.current || target > ANCHORS - 1) return false;
       glide(target);
       return true;
     };
@@ -294,7 +303,7 @@ export default function ScrollHero({ onBook }: { onBook: () => void }) {
         return;
       }
       /* hold the page still while the swipe is deciding, unless it is leaving the hero */
-      const leaving = pos !== null && ((dy > 0 && pos > ANCHORS - 1.05) || (dy < 0 && pos < 0.05));
+      const leaving = pos !== null && ((dy > 0 && pos > ANCHORS - 1.05) || (dy < 0 && pos < firstRef.current + 0.05));
       if (!leaving) e.preventDefault();
     };
     const onTouchEnd = () => {
@@ -325,14 +334,18 @@ export default function ScrollHero({ onBook }: { onBook: () => void }) {
       const rect = el.getBoundingClientRect();
       const travel = el.offsetHeight - window.innerHeight;
       const p = travel > 0 ? clamp(-rect.top / travel) : 0;
-      const raw = p * (ANCHORS - 1);
+      const first = firstRef.current;
+      const raw = first + p * (ANCHORS - 1 - first);
       const seg = Math.min(Math.floor(raw), ANCHORS - 2);
       setA(seg + easeSegment(raw - seg));
     };
     const onScroll = () => {
       if (!frame) frame = requestAnimationFrame(measure);
     };
+    const phones = window.matchMedia(PHONE_QUERY);
     const onResize = () => {
+      firstRef.current = phones.matches ? 1 : 0;
+      setPhone(phones.matches);
       const el = stageRef.current;
       if (el) setStage({ W: el.clientWidth, H: el.clientHeight, panel: panelRef.current?.offsetHeight ?? 0 });
       onScroll();
@@ -361,12 +374,20 @@ export default function ScrollHero({ onBook }: { onBook: () => void }) {
   const goTo = (anchor: number) => glideRef.current(anchor);
 
   return (
+    <>
+    <PhoneCover onBook={onBook} onExplore={() => goTo(1)} />
     <section
       ref={sectionRef}
       data-hero
       aria-label="Our services: hair, skin, bridal and grooming"
-      className="relative bg-brand-ivory"
-      style={{ height: `${100 + SEGMENT_VH * (ANCHORS - 1)}svh` }}
+      className="relative bg-brand-ivory h-[var(--story-phone)] md:h-[var(--story)]"
+      style={
+        {
+          "--story": `${100 + SEGMENT_VH * (ANCHORS - 1)}svh`,
+          /* one anchor fewer: the group portrait is not part of the phone story */
+          "--story-phone": `${100 + SEGMENT_VH * (ANCHORS - 2)}svh`,
+        } as React.CSSProperties
+      }
     >
       <div ref={stageRef} className="sticky top-0 h-[100svh] overflow-hidden">
         {/* ---------- Layer 1: the guests ---------- */}
@@ -414,22 +435,22 @@ export default function ScrollHero({ onBook }: { onBook: () => void }) {
         {/* ---------- Layer 2: the headline panel; drops away as the story starts ---------- */}
         <div
           ref={panelRef}
-          className="absolute inset-x-0 bottom-0 z-10 bg-brand-champagne-blush"
+          className="max-md:hidden absolute inset-x-0 bottom-0 z-10 bg-brand-champagne-blush"
           style={{ transform: `translateY(${introOut * 101}%)`, visibility: introOut >= 1 ? "hidden" : undefined, pointerEvents: introOut > 0.5 ? "none" : "auto" }}
         >
           <div className="max-w-[1280px] mx-auto px-6 md:px-12 pt-6 pb-7 lg:pt-7 lg:pb-8 grid grid-cols-1 lg:grid-cols-[auto_minmax(0,560px)] lg:justify-between gap-x-16 gap-y-3 lg:items-end">
             <div>
               <p className="font-brand-eyebrow text-[11px] sm:text-brand-eyebrow uppercase text-brand-on-surface-variant hero-rise" style={{ animationDelay: "550ms" }}>
-                Our Expertise · Bodakdev
+                Services · Bodakdev
               </p>
               <h1 className="mt-3 lg:mt-4 font-brand-display text-brand-mulberry-wine text-[min(28px,7.2vw)] sm:text-[40px] lg:text-[36px] xl:text-[46px] lg:whitespace-nowrap leading-[1.1] tracking-[-0.01em] text-balance hero-rise" style={{ animationDelay: "650ms" }}>
-                Beauty, thoughtfully crafted.
+                Find what suits you.
               </h1>
             </div>
             {/* right padding keeps the actions clear of the floating Enquire button */}
             <div className="lg:pr-[110px] hero-rise" style={{ animationDelay: "750ms" }}>
               <p className="font-brand-body text-[15px] lg:text-base leading-[1.65] text-brand-on-surface-variant max-w-[480px] [@media(max-height:560px)]:hidden max-sm:[@media(max-height:760px)]:hidden">
-                From precision hair artistry to bridal beauty and refined grooming, discover services designed around you.
+                Four specialities, one menu. Scroll through hair, skin and nails, bridal and grooming, then build your visit.
               </p>
               <div className="mt-4 flex flex-wrap items-center gap-x-8 gap-y-3">
                 <button
@@ -444,7 +465,7 @@ export default function ScrollHero({ onBook }: { onBook: () => void }) {
                   onClick={() => goTo(1)}
                   className="group inline-flex items-center gap-3 py-2 font-brand-label text-brand-label-lg uppercase text-brand-mulberry-wine cursor-pointer"
                 >
-                  <span className="link-line pb-1">Explore our crafts</span>
+                  <span className="link-line pb-1">See what we do</span>
                   <ArrowDown className="w-4 h-4" strokeWidth={HAIRLINE} aria-hidden="true" />
                 </button>
               </div>
@@ -484,7 +505,7 @@ export default function ScrollHero({ onBook }: { onBook: () => void }) {
                 {c.title}
               </h2>
               <p className="font-brand-body text-[15px] md:text-base leading-[1.7] text-brand-on-surface-variant max-w-[420px]">{c.copy}</p>
-              <a href="#services" className="group inline-flex items-center gap-3 font-brand-label text-brand-label-lg uppercase text-brand-mulberry-wine">
+              <a href="#services" className="group inline-flex items-center gap-3 max-lg:relative max-lg:after:absolute max-lg:after:-inset-y-3 max-lg:after:-inset-x-2 max-lg:after:content-[''] font-brand-label text-brand-label-lg uppercase text-brand-mulberry-wine">
                 <span className="link-line pb-1">Explore the menu</span>
                 <ArrowRight className="w-4 h-4" strokeWidth={HAIRLINE} aria-hidden="true" />
               </a>
@@ -528,5 +549,89 @@ export default function ScrollHero({ onBook }: { onBook: () => void }) {
         </div>
       </div>
     </section>
+    </>
+  );
+}
+
+/* ===========================================================================
+ * Phones only (below md): the cover of the story, in normal flow above the stage.
+ * Navigation, then the photography, then the words, each with room of its own.
+ * Two portraits instead of five: Hair leads on a blush studio plate, Grooming
+ * supports on a smaller print laid over its corner, clear of her face. Skin and
+ * Bridal are met one at a time in the story that follows.
+ * The cut-outs are framed like photographs: each plate crops its picture at the
+ * sides and base, so no cut-out edge is ever left floating on the page.
+ * ========================================================================= */
+function PhoneCover({ onBook, onExplore }: { onBook: () => void; onExplore: () => void }) {
+  const [lead, support] = [CHARACTERS[0], CHARACTERS[3]];
+  /* same candidates as the stage, so each picture is fetched once */
+  const sizes = "(max-width: 1023px) 95vw, 48vw";
+  return (
+    <header className="md:hidden bg-brand-ivory overflow-x-clip">
+      {/* ---------- Photography ---------- */}
+      <div className="pt-[100px] px-5 min-[360px]:px-6">
+        <div className="relative mx-auto w-full max-w-[420px] aspect-[100/126] min-[360px]:aspect-[100/128] min-[390px]:aspect-[100/130]">
+          {/* lead portrait */}
+          <div className="frame-in absolute right-0 top-0 w-[84%] h-[87%] overflow-hidden bg-brand-champagne-blush">
+            <div className="absolute inset-0 bg-[radial-gradient(75%_75%_at_88%_52%,var(--color-brand-ivory)_30%,transparent_100%)]" aria-hidden="true" />
+            <div
+              className="settle absolute left-[-8%] top-[8%] w-[114%] min-[390px]:left-[-7%] min-[390px]:top-[9%] min-[390px]:w-[112%]"
+              style={{ aspectRatio: `${lead.w} / ${lead.h}` }}
+            >
+              <Image src={lead.src} alt={lead.alt} fill preload sizes={sizes} className="object-cover" />
+            </div>
+          </div>
+          {/* supporting portrait: a smaller print, set off by an ivory mount */}
+          <div className="frame-in [--frame-delay:520ms] absolute left-0 bottom-0 w-[38%] h-[37%] min-[390px]:w-[39%] min-[390px]:h-[38%] overflow-hidden bg-brand-champagne-blush shadow-[0_0_0_6px_var(--color-brand-ivory)]">
+            <div className="absolute inset-0 bg-[radial-gradient(90%_60%_at_45%_30%,rgba(248,246,242,0.7),transparent_70%)]" aria-hidden="true" />
+            <div className="settle absolute left-[-12%] top-[9%] w-[124%]" style={{ aspectRatio: `${support.w} / ${support.h}` }}>
+              <Image src={support.src} alt={support.alt} fill loading="eager" sizes={sizes} className="object-cover" />
+            </div>
+          </div>
+          {/* credit line, in the margin the plates leave free */}
+          <p
+            className="hero-rise absolute right-0 bottom-0 h-[13%] w-[56%] flex items-center justify-end gap-3 font-brand-eyebrow text-[10px] tracking-[0.18em] uppercase text-brand-on-surface-variant"
+            style={{ animationDelay: "900ms" }}
+            aria-hidden="true"
+          >
+            <span className="block h-px w-6 bg-brand-eucalyptus" />
+            <span className="whitespace-nowrap">Four specialities</span>
+          </p>
+        </div>
+      </div>
+
+      {/* ---------- Words ---------- */}
+      <div className="mx-auto max-w-[468px] px-5 min-[360px]:px-6 pt-10 pb-16 min-[390px]:pt-12 min-[390px]:pb-20">
+        <p className="hero-rise font-brand-eyebrow text-[11px] tracking-[0.2em] uppercase text-brand-on-surface-variant" style={{ animationDelay: "350ms" }}>
+          Services · Bodakdev
+        </p>
+        <h1
+          className="hero-rise mt-4 font-brand-display text-brand-mulberry-wine text-[32px] min-[360px]:text-[36px] min-[390px]:text-[40px] leading-[1.08] tracking-[-0.01em] text-balance"
+          style={{ animationDelay: "450ms" }}
+        >
+          Find what suits you.
+        </h1>
+        <p className="hero-rise mt-5 max-w-[34ch] font-brand-body text-base leading-[1.65] text-brand-on-surface-variant" style={{ animationDelay: "550ms" }}>
+          Hair, skin, bridal and grooming. Browse the menu and build your visit.
+        </p>
+        <div className="hero-rise mt-9 flex flex-col items-start gap-4" style={{ animationDelay: "650ms" }}>
+          <button
+            type="button"
+            onClick={onBook}
+            className="btn-sweep w-full min-h-[54px] inline-flex items-center justify-center rounded-[1px] bg-brand-mulberry-wine text-brand-champagne-blush font-brand-label text-brand-label-lg uppercase px-8 cursor-pointer"
+          >
+            Book a Visit
+          </button>
+          <button
+            type="button"
+            onClick={onExplore}
+            className="group min-h-11 inline-flex items-center gap-3 font-brand-label text-brand-label-lg uppercase text-brand-mulberry-wine cursor-pointer"
+          >
+            <span className="link-line pb-1">See what we do</span>
+            <ArrowDown className="w-4 h-4" strokeWidth={HAIRLINE} aria-hidden="true" />
+          </button>
+        </div>
+      </div>
+    </header>
   );
 }
