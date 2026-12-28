@@ -47,7 +47,7 @@ const GUESTS = [
     key: "men",
     index: "03",
     title: "Grooming for Men",
-    copy: "Tailored cuts, beard sculpting and hot-towel finishes. Sharp, simple, done right.",
+    copy: "Tailored cuts, beard trims and restorative scalp care. Sharp, simple, done right.",
     src: "/images/models/men-v3.png",
     alt: "Male model with a textured quiff, taper fade and sculpted beard",
     ar: 828 / 1100,

@@ -2,202 +2,18 @@
 
 import Image from "next/image";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { ArrowLeft, ArrowRight, BrandWhatsapp, Check, Clock, Search, useIconPress } from "@/components/icons";
+import { ArrowLeft, ArrowRight, BrandWhatsapp, Check, Search, useIconPress } from "@/components/icons";
+import { TREATMENTS, type Gender, type Treatment } from "@/components/site/treatments";
 
 /* ===========================================================================
  * Treatment menu — Women / Men tabs, category chips, search, a filter panel
- * (max duration, sort, quick tags), WhatsApp enquiry and "Add to visit".
+ * (sort, quick tags), WhatsApp enquiry and "Add to visit". The treatments
+ * themselves live in site/treatments.ts.
  * Designed to fit one screen: cards sit in a single swipeable row, with an
  * option to expand into the full grid.
  * Brand: Eucalyptus only for the small counters (Wine text on it 5.4:1),
  * never as text on light surfaces.
  * ========================================================================= */
-
-export type Gender = "Women" | "Men";
-
-export type Treatment = {
-  id: string;
-  gender: Gender;
-  category: string;
-  name: string;
-  description: string;
-  duration: number; // minutes
-  image: string;
-  tags: string[];
-};
-
-/* Placeholder menu — replace with the salon's real treatments. Prices are intentionally
-   not published: guests enquire on WhatsApp instead. */
-export const TREATMENTS: Treatment[] = [
-  // ---- Women ----
-  {
-    id: "w-cut",
-    gender: "Women",
-    category: "Cut & Style",
-    name: "Precision Cut & Silk Blow-dry",
-    description:
-      "A cut planned around your bone structure and the way your hair falls, so it keeps its shape as it grows out. Finished with a glossy blow-dry with plenty of movement.",
-    duration: 75,
-    image: "/images/look-hair.jpg",
-    tags: ["Haircut", "Blow-dry"],
-  },
-  {
-    id: "w-blowout",
-    gender: "Women",
-    category: "Cut & Style",
-    name: "Signature Botanical Blowout",
-    description:
-      "Round-brush volume and a smooth, silky finish, set with camellia mist to resist humidity. Built to hold up in Ahmedabad weather.",
-    duration: 50,
-    image: "/images/photo-hair.jpg",
-    tags: ["Blow-dry"],
-  },
-  {
-    id: "w-balayage",
-    gender: "Women",
-    category: "Colour & Care",
-    name: "Hand-painted Dimensional Balayage",
-    description:
-      "Colour painted freehand in soft, sunlit ribbons, so it grows out without a harsh line. Bond-building care protects your hair throughout.",
-    duration: 180,
-    image: "/images/photo-hair.jpg",
-    tags: ["Balayage", "Ammonia-Free"],
-  },
-  {
-    id: "w-gloss",
-    gender: "Women",
-    category: "Colour & Care",
-    name: "Gloss & Tone Refresh",
-    description:
-      "An ammonia-free glaze for colour that has turned brassy or dull. It tones down the brass, seals the cuticle and brings back a mirror-like shine.",
-    duration: 60,
-    image: "/images/look-hair.jpg",
-    tags: ["Ammonia-Free"],
-  },
-  {
-    id: "w-keratin",
-    gender: "Women",
-    category: "Colour & Care",
-    name: "Keratin Smoothing Ritual",
-    description:
-      "A keratin treatment for hair that frizzes easily. It leaves hair soft, smooth and easier to manage for up to four months.",
-    duration: 150,
-    image: "/images/photo-hair.jpg",
-    tags: ["Keratin"],
-  },
-  {
-    id: "w-facial",
-    gender: "Women",
-    category: "Skin",
-    name: "Botanical Hydra-Glow Facial",
-    description:
-      "A deep cleanse, gentle exfoliation and layers of hydration with botanical serums. Skin comes out calm, glowing and ready for the camera.",
-    duration: 75,
-    image: "/images/photo-skin.jpg",
-    tags: ["Facial"],
-  },
-  {
-    id: "w-nails",
-    gender: "Women",
-    category: "Nails",
-    name: "Gel Manicure & Nail Art",
-    description:
-      "Cuticle care, shaping and a long-wear gel finish. Keep it clean, or add minimal art or fine foil accents.",
-    duration: 60,
-    image: "/images/proto-nails.jpg",
-    tags: ["Gel Nails"],
-  },
-  {
-    id: "w-bridal",
-    gender: "Women",
-    category: "Bridal & Events",
-    name: "Bridal Makeup & Hair Suite",
-    description:
-      "Starts with a private trial, so nothing is left to the wedding morning. On the day: skin prep, HD makeup that looks like skin, a sculpted updo and dupatta draping.",
-    duration: 180,
-    image: "/images/look-bridal.jpg",
-    tags: ["Bridal"],
-  },
-  {
-    id: "w-party",
-    gender: "Women",
-    category: "Bridal & Events",
-    name: "Occasion Glam Makeup",
-    description:
-      "Soft-glam makeup and styled hair for receptions, sangeets and celebrations. Made to look as good in person as it does on camera.",
-    duration: 90,
-    image: "/images/photo-bridal.jpg",
-    tags: ["Bridal"],
-  },
-
-  // ---- Men ----
-  {
-    id: "m-cut",
-    gender: "Men",
-    category: "Cut & Style",
-    name: "Tailored Haircut & Style",
-    description:
-      "We talk first, then cut to suit your face, your hair's texture and your routine. Includes a wash and a quick lesson in styling it yourself.",
-    duration: 45,
-    image: "/images/photo-men.jpg",
-    tags: ["Haircut"],
-  },
-  {
-    id: "m-beard",
-    gender: "Men",
-    category: "Beard & Grooming",
-    name: "Beard Sculpt & Hot Towel Ritual",
-    description:
-      "A precise beard shape and line-up, followed by a hot-towel steam, conditioning oil and a calming face massage.",
-    duration: 30,
-    image: "/images/photo-men.jpg",
-    tags: ["Beard"],
-  },
-  {
-    id: "m-colour",
-    gender: "Men",
-    category: "Colour & Scalp",
-    name: "Natural Grey Blending",
-    description:
-      "Low-maintenance colour that softens grey without the flat, dyed look. It fades out gradually over time.",
-    duration: 60,
-    image: "/images/photo-men.jpg",
-    tags: ["Grey Blending", "Ammonia-Free"],
-  },
-  {
-    id: "m-scalp",
-    gender: "Men",
-    category: "Colour & Scalp",
-    name: "Scalp Detox & Spa",
-    description:
-      "Micro-mist steam, a clarifying clay and an acupressure massage. A reset for the scalp and a refresh for thinning hair.",
-    duration: 60,
-    image: "/images/proto-studio.jpg",
-    tags: ["Scalp Spa"],
-  },
-  {
-    id: "m-facial",
-    gender: "Men",
-    category: "Skin",
-    name: "Deep-Cleanse Grooming Facial",
-    description:
-      "A purifying cleanse, extraction and a mattifying mask, designed for men's skin and for dealing with razor bumps and city pollution.",
-    duration: 60,
-    image: "/images/photo-men.jpg",
-    tags: ["Facial"],
-  },
-  {
-    id: "m-groom",
-    gender: "Men",
-    category: "Groom & Events",
-    name: "Groom's Wedding Package",
-    description:
-      "Haircut, beard sculpt, facial and HD grooming makeup on the day. Everything handled, so you look composed in every photograph.",
-    duration: 150,
-    image: "/images/photo-men.jpg",
-    tags: ["Groom", "Beard"],
-  },
-];
 
 export const WHATSAPP_NUMBER = "918141388388";
 export const whatsappLink = (message: string) =>
@@ -213,30 +29,13 @@ export function WhatsAppIcon({ className = "w-4 h-4" }: { className?: string }) 
   );
 }
 
-export const formatDuration = (min: number) => {
-  const h = Math.floor(min / 60);
-  const m = min % 60;
-  if (!h) return `${m} min`;
-  return m ? `${h} h ${m} min` : `${h} h`;
-};
-
 /* ---------- Filter definitions ---------- */
-type SortKey = "curated" | "duration" | "duration-desc";
-
-const MAX_DURATIONS = [
-  { key: "any", label: "Any", max: Infinity },
-  { key: "60", label: "≤ 60 min", max: 60 },
-  { key: "90", label: "≤ 90 min", max: 90 },
-  { key: "120", label: "≤ 2 h", max: 120 },
-] as const;
+type SortKey = "curated" | "name";
 
 const SORTS: Array<{ key: SortKey; label: string }> = [
-  { key: "curated", label: "Recommended" },
-  { key: "duration", label: "Shortest First" },
-  { key: "duration-desc", label: "Longest First" },
+  { key: "curated", label: "Menu order" },
+  { key: "name", label: "A to Z" },
 ];
-
-type DurationKey = (typeof MAX_DURATIONS)[number]["key"];
 
 /* ---------- Class recipes ---------- */
 const LABEL = "font-brand-eyebrow text-brand-label-md uppercase";
@@ -296,7 +95,6 @@ export default function TreatmentMenu({
   const [category, setCategory] = useState("All");
   const [query, setQuery] = useState("");
   const [filtersOpen, setFiltersOpen] = useState(false);
-  const [maxDuration, setMaxDuration] = useState<DurationKey>("any");
   const [sort, setSort] = useState<SortKey>("curated");
   const [tags, setTags] = useState<string[]>([]);
   const [expanded, setExpanded] = useState(false);
@@ -315,21 +113,17 @@ export default function TreatmentMenu({
 
   const results = useMemo(() => {
     const q = query.trim().toLowerCase();
-    const max = MAX_DURATIONS.find((d) => d.key === maxDuration)!.max;
     const list = ofGender.filter(
       (t) =>
         (category === "All" || t.category === category) &&
-        t.duration <= max &&
         (tags.length === 0 || t.tags.some((tag) => tags.includes(tag))) &&
-        (!q || `${t.name} ${t.category} ${t.description} ${t.tags.join(" ")}`.toLowerCase().includes(q))
+        (!q || `${t.name} ${t.category} ${t.description} ${t.tags.join(" ")} ${t.options?.join(" ") ?? ""}`.toLowerCase().includes(q))
     );
-    if (sort === "duration") list.sort((a, b) => a.duration - b.duration);
-    if (sort === "duration-desc") list.sort((a, b) => b.duration - a.duration);
+    if (sort === "name") list.sort((a, b) => a.name.localeCompare(b.name));
     return list;
-  }, [ofGender, category, query, maxDuration, sort, tags]);
+  }, [ofGender, category, query, sort, tags]);
 
-  const activeFilters =
-    (maxDuration !== "any" ? 1 : 0) + (sort !== "curated" ? 1 : 0) + tags.length;
+  const activeFilters = (sort !== "curated" ? 1 : 0) + tags.length;
 
   const switchGender = (g: Gender) => {
     setGender(g);
@@ -338,7 +132,6 @@ export default function TreatmentMenu({
   };
 
   const resetFilters = () => {
-    setMaxDuration("any");
     setSort("curated");
     setTags([]);
   };
@@ -354,7 +147,7 @@ export default function TreatmentMenu({
   const [canPrev, setCanPrev] = useState(false);
   const [canNext, setCanNext] = useState(false);
   const [progress, setProgress] = useState(0);
-  const sliderKey = `${gender}|${category}|${query}|${maxDuration}|${sort}|${tags.join(",")}|${expanded}`;
+  const sliderKey = `${gender}|${category}|${query}|${sort}|${tags.join(",")}|${expanded}`;
 
   const measure = () => {
     const el = scroller.current;
@@ -427,7 +220,7 @@ export default function TreatmentMenu({
 
         {/* Toolbar: categories · search · filters */}
         <div className={`reveal mt-12 pb-5 border-b ${HAIR} flex flex-col lg:flex-row lg:items-center gap-4 lg:gap-6`}>
-          <div className="flex-1 min-w-0 flex flex-nowrap gap-0.5 overflow-x-auto no-scrollbar -mx-6 px-6 lg:mx-0 lg:px-0 chip-fade" role="group" aria-label="Category">
+          <div className="flex-1 min-w-0 flex flex-nowrap gap-0.5 overflow-x-auto no-scrollbar -mx-6 px-6 lg:mx-0 lg:px-0 lg:flex-wrap lg:overflow-visible" role="group" aria-label="Category">
             {categories.map((c) => (
               <button
                 key={c}
@@ -474,17 +267,6 @@ export default function TreatmentMenu({
         {filtersOpen && (
           <div id="menu-filters" className={`fade-swap mt-5 px-6 py-6 md:px-7 border ${HAIR} flex flex-col gap-6`}>
             <div className="flex flex-wrap gap-x-12 gap-y-6">
-              <fieldset className="flex flex-col gap-3">
-                <legend className={`${PANEL_LABEL} mb-3`}>Max Duration</legend>
-                <div className="flex flex-wrap gap-2">
-                  {MAX_DURATIONS.map((d) => (
-                    <button key={d.key} type="button" aria-pressed={maxDuration === d.key} onClick={() => setMaxDuration(d.key)} className={`${OPTION} ${optionState(maxDuration === d.key)}`}>
-                      {d.label}
-                    </button>
-                  ))}
-                </div>
-              </fieldset>
-
               <div className="flex flex-col gap-3">
                 <label htmlFor="menu-sort" className={`${PANEL_LABEL} mb-3`}>Sort By</label>
                 <select
@@ -647,18 +429,31 @@ function TreatmentCard({
         </div>
       </div>
 
-      <p className="mt-4 font-brand-body text-[15px] leading-[1.6] text-brand-on-surface-variant line-clamp-2" title={t.description}>
+      <p className="mt-4 font-brand-body text-[15px] leading-[1.6] text-brand-on-surface-variant">
         {t.description}
       </p>
 
-      {/* Narrow cards (phones, 2-up tablets): time + Enquire share a row and the
+      {/* Hair lengths, areas or finishes this treatment comes in */}
+      {t.options && (
+        <details className="mt-3 font-brand-body text-[14px] leading-[1.6] text-brand-on-surface-variant">
+          <summary className="w-fit py-1.5 text-brand-mulberry-wine underline underline-offset-4 decoration-brand-mulberry-wine/30 hover:decoration-brand-mulberry-wine cursor-pointer">
+            {t.detail}
+          </summary>
+          <ul className="pt-2 list-disc pl-4 marker:text-brand-eucalyptus">
+            {t.options.map((o) => (
+              <li key={o}>{o}</li>
+            ))}
+          </ul>
+        </details>
+      )}
+
+      {/* Narrow cards (phones, 2-up tablets): detail + Enquire share a row and the
           Add button takes its own full-width row; wide cards keep one row. */}
       <div className="@container mt-auto pt-5">
         <div className={`pt-4 border-t ${HAIR} flex flex-wrap items-center gap-x-2 gap-y-3`}>
-          <span className="inline-flex items-center gap-1.5 font-brand-body text-[14px] text-brand-on-surface-variant whitespace-nowrap">
-            <Clock className="w-3.5 h-3.5" strokeWidth={1.3} aria-hidden="true" />
-            {formatDuration(t.duration)}
-          </span>
+          {t.detail && !t.options && (
+            <span className="font-brand-body text-[14px] text-brand-on-surface-variant whitespace-nowrap">{t.detail}</span>
+          )}
             <a
               href={whatsappLink(enquiryMessage([t.name]))}
               target="_blank"

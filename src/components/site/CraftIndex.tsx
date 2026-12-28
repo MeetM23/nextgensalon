@@ -11,7 +11,7 @@ const CRAFTS = [
   { title: "Hair Artistry", copy: "Cuts shaped to your face, colour with real depth and blow-dries built to last.", src: "/images/look-hair.jpg", href: "/gallery?category=hair" },
   { title: "Skin & Nails", copy: "Botanical facials for calm, glowing skin, and gel nails that go the distance.", src: "/images/photo-skin.jpg", href: "/gallery?category=skin" },
   { title: "Bridal & Occasion", copy: "HD makeup that still looks like skin, and updos that hold to the last dance.", src: "/images/photo-bridal.jpg", href: "/gallery?category=bridal" },
-  { title: "Grooming for Men", copy: "Tailored cuts, beard sculpting and scalp care. Sharp, simple, done right.", src: "/images/photo-men.jpg", href: "/gallery?category=men" },
+  { title: "Grooming for Men", copy: "Tailored cuts, beard trims and scalp care. Sharp, simple, done right.", src: "/images/photo-men.jpg", href: "/gallery?category=men" },
 ];
 
 /** Large type index: pointing at a craft brings its picture into the arch. */

@@ -6,11 +6,13 @@ import { useEffect, useState, type Ref } from "react";
 import { ArrowLeft as PArrowLeft, ArrowRight as PArrowRight, HAIRLINE, X, useIconPress, type IconHandle } from "@/components/icons";
 import HomeHero from "@/components/HomeHero";
 import ScrollHero from "@/components/ScrollHero";
-import TreatmentMenu, { TREATMENTS, WhatsAppIcon, enquiryMessage, formatDuration, whatsappLink } from "@/components/TreatmentMenu";
+import TreatmentMenu, { WhatsAppIcon, enquiryMessage, whatsappLink } from "@/components/TreatmentMenu";
 import FloatingWhatsApp from "@/components/site/FloatingWhatsApp";
+import MenuGuide from "@/components/site/MenuGuide";
 import SiteFooter from "@/components/site/SiteFooter";
 import SiteHeader from "@/components/site/SiteHeader";
 import { PHONE_DISPLAY, PHONE_HREF, WHATSAPP_HREF } from "@/components/site/data";
+import { TREATMENTS } from "@/components/site/treatments";
 import { BODY, BTN_GHOST, BTN_BLUSH, BTN_WINE, CONTAINER, DISPLAY, Eyebrow, FIELD, FIELD_LABEL, H2, H3, HAIR, Heading, LABEL, LEAD, SECTION, TEXT_LINK } from "@/components/site/ui";
 
 /* ===========================================================================
@@ -22,20 +24,20 @@ import { BODY, BTN_GHOST, BTN_BLUSH, BTN_WINE, CONTAINER, DISPLAY, Eyebrow, FIEL
  * open with the scroll and headings arrive a word at a time (globals.css).
  * ========================================================================= */
 
-type ServiceOption =
-  | "Haircuts & Styling"
-  | "Clinical Skin Care"
-  | "Nail Art & Extensions"
-  | "Bridal & Occasion Makeup";
-
 const MAPS_HREF = "https://maps.google.com/?q=NextGen+Salon+Bodakdev+Ahmedabad+380054";
 
-const SERVICE_OPTIONS: ServiceOption[] = [
+const SERVICE_OPTIONS = [
   "Haircuts & Styling",
-  "Clinical Skin Care",
-  "Nail Art & Extensions",
+  "Hair Colour",
+  "Hair Spa & Smoothing",
+  "Facials & Skin Care",
+  "Threading & Waxing",
+  "Hands, Feet & Nails",
+  "Body Rituals",
   "Bridal & Occasion Makeup",
-];
+  "Men's Grooming",
+] as const;
+type ServiceOption = (typeof SERVICE_OPTIONS)[number];
 
 /* Achievements strip — placeholder figures, confirm before launch */
 const STATS = [
@@ -48,7 +50,7 @@ const STATS = [
 /* The NextGen Difference — one short line each, so the section scans at a glance */
 const PILLARS = [
   { title: "Built around you", copy: "Cuts mapped to your face shape and the way your hair grows." },
-  { title: "Botanical care", copy: "Ammonia-free colour, with bond-building care to keep hair strong." },
+  { title: "Botanical care", copy: "Botanical facials and hair rituals, with ammonia-free options for your roots." },
   { title: "For women & men", copy: "Two full menus, one studio. Bring whoever you like." },
   { title: "Never rushed", copy: "One artist, one guest, and a free consultation every time." },
 ];
@@ -67,7 +69,7 @@ const ARTISTS = [
     name: "Rohan Mehta",
     role: "Senior Style Director",
     specialty: "Men's grooming & texture",
-    note: "Tailored men's cuts, beard sculpting and scalp care.",
+    note: "Tailored men's cuts, beard trims and scalp care.",
     image: "/images/artist-rohan.jpg",
     position: "object-center",
     service: "Haircuts & Styling" as ServiceOption,
@@ -90,7 +92,7 @@ const REVIEWS = [
       "The calmest studio in Bodakdev. My balayage held its shine for weeks, and the consultation never once felt rushed.",
     author: "Rhea Patel",
     tag: "Women · Balayage",
-    treatment: "Hand-painted Dimensional Balayage",
+    treatment: "Balayage",
     treatmentId: "w-balayage",
     image: "/images/look-hair.jpg",
   },
@@ -99,7 +101,7 @@ const REVIEWS = [
       "My bridal makeup looked like real skin — soft, luminous, and it lasted beautifully from the ceremony to the last dance.",
     author: "Kavya Shah",
     tag: "Women · Bridal",
-    treatment: "Bridal Makeup & Hair Suite",
+    treatment: "Wedding & Reception Makeup",
     treatmentId: "w-bridal",
     image: "/images/look-bridal.jpg",
   },
@@ -108,7 +110,7 @@ const REVIEWS = [
       "Sixty unhurried minutes and my skin looked rested for a week. The most calming facial I have had in Ahmedabad.",
     author: "Nisha Mehta",
     tag: "Women · Skin",
-    treatment: "Botanical Hydra-Glow Facial",
+    treatment: "NextGen Signature Facial",
     treatmentId: "w-facial",
     image: "/images/photo-skin.jpg",
   },
@@ -178,7 +180,6 @@ export default function SalonLanding({ page = "home" }: { page?: "home" | "servi
   const toggleTreatment = (id: string) =>
     setItinerary((list) => (list.includes(id) ? list.filter((x) => x !== id) : [...list, id]));
   const visit = itinerary.map((id) => TREATMENTS.find((t) => t.id === id)!).filter(Boolean);
-  const visitMinutes = visit.reduce((sum, t) => sum + t.duration, 0);
 
   useEffect(() => {
     const t = window.setTimeout(() => setReview((r) => (r + 1) % REVIEWS.length), 7000);
@@ -269,6 +270,7 @@ export default function SalonLanding({ page = "home" }: { page?: "home" | "servi
 
         {/* ================= SERVICES / TREATMENT MENU ================= */}
         <TreatmentMenu itinerary={itinerary} onToggle={toggleTreatment} tone={isHome ? "blush" : "ivory"} />
+        {!isHome && <MenuGuide />}
 
         {isHome && (
           <>
@@ -650,7 +652,7 @@ export default function SalonLanding({ page = "home" }: { page?: "home" | "servi
                 <div className="flex flex-col gap-1 min-w-0">
                   <span className={`${LABEL} text-brand-eucalyptus`}>Your visit</span>
                   <span className="font-brand-body font-light text-sm text-brand-champagne-blush truncate">
-                    {visit.length} {visit.length === 1 ? "treatment" : "treatments"} · {formatDuration(visitMinutes)}
+                    {visit.length} {visit.length === 1 ? "treatment" : "treatments"}
                   </span>
                 </div>
               </div>
@@ -718,7 +720,7 @@ export default function SalonLanding({ page = "home" }: { page?: "home" | "servi
                               <div className="flex flex-col gap-1">
                                 <span className="font-brand-headline text-lg leading-snug text-brand-mulberry-wine">{t.name}</span>
                                 <span className="font-brand-body text-xs text-brand-on-surface-variant">
-                                  {t.gender} · {formatDuration(t.duration)}
+                                  {t.gender} · {t.category}
                                 </span>
                               </div>
                               <div className="flex items-center gap-3 shrink-0">
@@ -729,10 +731,6 @@ export default function SalonLanding({ page = "home" }: { page?: "home" | "servi
                             </li>
                           ))}
                         </ul>
-                        <div className="pt-4 flex items-baseline justify-between">
-                          <span className="font-brand-body text-sm text-brand-on-surface-variant">Estimated time</span>
-                          <span className="font-brand-headline text-2xl text-brand-mulberry-wine">{formatDuration(visitMinutes)}</span>
-                        </div>
                       </div>
                     ) : (
                       <div>

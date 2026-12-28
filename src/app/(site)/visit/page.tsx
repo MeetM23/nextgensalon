@@ -17,7 +17,7 @@ const WHATSAPP_VISIT = whatsapp("Hello NextGen Salon, I'd like to plan a visit t
 const EXPECT = [
   { title: "Before you come", copy: "Message or call to ask for a time. We confirm every appointment personally." },
   { title: "When you arrive", copy: "You sit down with your artist for a complimentary consultation, so the plan is clear before anything begins." },
-  { title: "During your visit", copy: "One artist stays with you throughout. Grooming can take 30 minutes; balayage or bridal can take around three hours." },
+  { title: "During your visit", copy: "One artist stays with you throughout. Ask us how long to allow when you book; colour and bridal take the longest." },
   { title: "Coming for a wedding", copy: "Bridal bookings include a private trial, so your look is settled well before the day." },
 ];
 

@@ -18,9 +18,9 @@ const EXPERTISE: Array<{ need: string; artist: ArtistId; treatment?: string }> =
   { need: "Balayage", artist: "ananya", treatment: "w-balayage" },
   { need: "Colour correction", artist: "ananya" },
   { need: "A tailored cut for men", artist: "rohan", treatment: "m-cut" },
-  { need: "Beard sculpting", artist: "rohan", treatment: "m-beard" },
-  { need: "A scalp detox", artist: "rohan", treatment: "m-scalp" },
-  { need: "Bridal makeup and a trial", artist: "meera", treatment: "w-bridal" },
+  { need: "A beard trim", artist: "rohan", treatment: "m-beard" },
+  { need: "A scalp purifying ritual", artist: "rohan", treatment: "m-scalp" },
+  { need: "Bridal makeup", artist: "meera", treatment: "w-bridal" },
   { need: "HD occasion makeup", artist: "meera", treatment: "w-party" },
   { need: "Skin prep before an event", artist: "meera" },
 ];
@@ -134,7 +134,7 @@ export default function ArtistsPage() {
               time you want to spend on it in the morning, and ends with a styling lesson so it works at home too.
             </p>
             <p className={`reveal ${DISPLAY} text-[24px] sm:text-[30px] leading-[1.3] text-brand-mulberry-wine`}>
-              Tailored cuts, beard sculpting and scalp care.
+              Tailored cuts, beard trims and scalp care.
             </p>
             <ArtistActions artist={rohan} />
           </div>

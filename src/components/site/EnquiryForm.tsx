@@ -5,7 +5,7 @@ import { BrandWhatsapp } from "@/components/icons";
 import { FieldError, ReadyPanel, focusFirstError, openWhatsApp, validateName, validatePhone } from "./enquiry";
 import { BODY, BTN_WINE, FIELD, FIELD_LABEL } from "./ui";
 
-const TOPICS = ["Haircuts & Styling", "Clinical Skin Care", "Nail Art & Extensions", "Bridal & Occasion Makeup", "Men's Grooming", "Something else"];
+const TOPICS = ["Haircuts & Styling", "Hair Colour", "Hair Spa & Smoothing", "Facials & Skin Care", "Threading & Waxing", "Hands, Feet & Nails", "Body Rituals", "Bridal & Occasion Makeup", "Men's Grooming", "Membership & Packages", "Something else"];
 
 export default function EnquiryForm() {
   const id = useId();

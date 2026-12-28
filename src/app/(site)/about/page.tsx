@@ -13,13 +13,13 @@ export const metadata: Metadata = {
 const APPROACH = [
   { title: "We listen", copy: "Every visit opens with a complimentary consultation. We ask about your hair, your skin, your routine and the occasion before anything begins." },
   { title: "We tailor", copy: "Cuts follow your face shape and the way your hair grows. Colour is painted by hand, so it grows out softly." },
-  { title: "We take care", copy: "Ammonia-free colour, bond-building care and botanical serums, chosen to leave hair stronger and skin calm." },
+  { title: "We take care", copy: "Protein and moisture for your hair, botanicals and marine ingredients for your skin, chosen for what you need that day." },
   { title: "We finish", copy: "You leave looking the part, and knowing how to keep it that way at home. A good result should outlast the day." },
 ];
 
 const DIFFERENCE = [
   { title: "Built around you", copy: "Every cut, colour and look starts from your features and the way you live, not from whatever is trending." },
-  { title: "Botanical care", copy: "Ammonia-free colour that leaves hair stronger, and facials built on gentle, layered hydration." },
+  { title: "Botanical care", copy: "Facials with botanicals and marine ingredients, vegan hair care, and ammonia-free options for your roots." },
   { title: "For women & men", copy: "One studio, two full menus. Colour, bridal and skin sit alongside cuts, beards and scalp care." },
   { title: "Never rushed", copy: "One artist stays with one guest. We plan each visit around the result, not the clock." },
 ];

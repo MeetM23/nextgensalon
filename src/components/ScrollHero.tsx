@@ -67,7 +67,7 @@ const CHARACTERS: Character[] = [
     word: "Grooming",
     index: "04",
     title: "Grooming for Men",
-    copy: "Tailored cuts, beard sculpting and hot-towel finishes. Sharp, simple, done right.",
+    copy: "Tailored cuts, beard trims and restorative scalp care. Sharp, simple, done right.",
     src: "/images/models/men-v3.png",
     alt: "Male model with a textured quiff, taper fade and sculpted beard",
     w: 828,

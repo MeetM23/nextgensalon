@@ -78,11 +78,11 @@ export type CategoryId = "hair" | "colour" | "skin" | "bridal" | "nails" | "men"
 
 export const CATEGORIES: Array<{ id: CategoryId; label: string; /** Belgiano sets apostrophes poorly, so headings can avoid them */ heading?: string; blurb: string; treatment?: string }> = [
   { id: "hair", label: "Hair Artistry", blurb: "Precision cuts mapped to your face shape and natural growth, finished with a glossy blow-dry.", treatment: "w-cut" },
-  { id: "colour", label: "Hair Colour & Styling", blurb: "Dimensional, ammonia-free colour and a mirror-like shine, protected with bond-building care.", treatment: "w-balayage" },
-  { id: "skin", label: "Skin & Beauty", blurb: "Botanical facials built on a deep cleanse and layered hydration, for calm, glowing skin.", treatment: "w-facial" },
+  { id: "colour", label: "Hair Colour & Styling", blurb: "Balayage, highlights, ombré and all-over colour, with bond-supporting care when your hair needs it.", treatment: "w-balayage" },
+  { id: "skin", label: "Skin & Beauty", blurb: "Clean-ups, botanical facials and masques, chosen for the way your skin feels today.", treatment: "w-facial" },
   { id: "bridal", label: "Bridal & Occasion", blurb: "HD makeup that still looks like skin, and updos that hold from the vows to the last dance.", treatment: "w-bridal" },
-  { id: "nails", label: "Nails", blurb: "Cuticle care, shaping and a long-wear gel finish, with optional minimal art.", treatment: "w-nails" },
-  { id: "men", label: "Men's Grooming", heading: "Grooming for Men", blurb: "Tailored cuts, beard sculpting and scalp care, with a styling lesson to take home.", treatment: "m-cut" },
+  { id: "nails", label: "Nails", blurb: "Gel colour, extensions and hand-painted art, from soft neutrals to bright chrome.", treatment: "w-nails" },
+  { id: "men", label: "Men's Grooming", heading: "Grooming for Men", blurb: "Precise cuts, clean lines and restorative treatments, shaped around how you like to look and feel.", treatment: "m-cut" },
   { id: "interiors", label: "Salon Interiors", blurb: "Arched mirrors, warm light and room to breathe, in the heart of Bodakdev." },
 ];
 

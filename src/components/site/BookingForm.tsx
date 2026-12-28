@@ -4,9 +4,9 @@ import Image from "next/image";
 import { useSearchParams } from "next/navigation";
 import { useId, useState, useSyncExternalStore, type FormEvent, type ReactNode } from "react";
 import { BrandWhatsapp, Check, HAIRLINE, X } from "@/components/icons";
-import { TREATMENTS, formatDuration, type Gender } from "@/components/TreatmentMenu";
 import { ARTISTS, CLOSES_AT, OPENS_AT, type ArtistId } from "./data";
 import { FieldError, ReadyPanel, focusFirstError, openWhatsApp, validateName, validatePhone } from "./enquiry";
+import { TREATMENTS, type Gender } from "./treatments";
 import { BODY, BTN_WINE, FIELD, FIELD_LABEL, LABEL } from "./ui";
 
 /* ---------- Dates and times (Ahmedabad) ---------- */
@@ -62,6 +62,7 @@ export function BookingFromUrl() {
 export function BookingForm({ initialArtist = "any", initialTreatment }: { initialArtist?: ArtistChoice; initialTreatment?: string }) {
   const id = useId();
   const [gender, setGender] = useState<Gender>(TREATMENTS.find((t) => t.id === initialTreatment)?.gender ?? (initialArtist === "rohan" ? "Men" : "Women"));
+  const [category, setCategory] = useState(TREATMENTS.find((t) => t.id === initialTreatment)?.category ?? "");
   const [chosen, setChosen] = useState<string[]>(initialTreatment ? [initialTreatment] : []);
   const [unsure, setUnsure] = useState(false);
   const [artist, setArtist] = useState<ArtistChoice>(initialArtist);
@@ -75,9 +76,7 @@ export function BookingForm({ initialArtist = "any", initialTreatment }: { initi
   const minDate = useSyncExternalStore(noSubscription, today, () => "");
 
   const treatments = TREATMENTS.filter((t) => chosen.includes(t.id));
-  const minutes = treatments.reduce((sum, t) => sum + t.duration, 0);
   const artistName = ARTISTS.find((a) => a.id === artist)?.name ?? "Any available artist";
-  const endsLate = !!time && minutes > 0 && Number(time) + minutes > CLOSES_AT;
 
   const validate = () => ({
     service: chosen.length || unsure ? "" : "Choose at least one treatment, or let us advise you.",
@@ -105,6 +104,7 @@ export function BookingForm({ initialArtist = "any", initialTreatment }: { initi
   const switchGender = (g: Gender) => {
     if (g === gender) return;
     setGender(g);
+    setCategory("");
     setChosen([]);
   };
   const toggle = (tid: string) => {
@@ -128,7 +128,10 @@ export function BookingForm({ initialArtist = "any", initialTreatment }: { initi
     );
   }
 
-  const menu = TREATMENTS.filter((t) => t.gender === gender);
+  const ofGender = TREATMENTS.filter((t) => t.gender === gender);
+  const categories = [...new Set(ofGender.map((t) => t.category))];
+  const shown = categories.includes(category) ? category : categories[0];
+  const menu = ofGender.filter((t) => t.category === shown);
   const described = (key: keyof typeof errors) => (errors[key] ? `${id}-${key}-e` : undefined);
   const summary = [
     { k: "For", v: gender },
@@ -151,6 +154,22 @@ export function BookingForm({ initialArtist = "any", initialTreatment }: { initi
           </div>
 
           <div key={gender} className="fade-swap mt-8 flex flex-col gap-6">
+            <div role="group" aria-label="Treatment category" className="flex flex-wrap gap-2">
+              {categories.map((c) => {
+                const picked = treatments.filter((t) => t.category === c).length;
+                return (
+                  <button
+                    key={c}
+                    type="button"
+                    aria-pressed={c === shown}
+                    onClick={() => setCategory(c)}
+                    className={`px-4 py-2.5 border font-brand-body text-[14px] transition-colors duration-300 cursor-pointer focus-visible:outline focus-visible:outline-1 focus-visible:outline-offset-4 focus-visible:outline-brand-mulberry-wine ${c === shown ? "bg-brand-mulberry-wine border-brand-mulberry-wine text-brand-champagne-blush" : "border-brand-mulberry-wine/25 text-brand-mulberry-wine hover:border-brand-mulberry-wine"}`}
+                  >
+                    {c}{picked > 0 && ` (${picked})`}
+                  </button>
+                );
+              })}
+            </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               {menu.map((t, i) => {
                 const on = chosen.includes(t.id);
@@ -166,7 +185,7 @@ export function BookingForm({ initialArtist = "any", initialTreatment }: { initi
                     />
                     <span className="flex flex-col gap-1">
                       <span className="font-brand-headline text-[18px] leading-[1.25] text-brand-mulberry-wine">{t.name}</span>
-                      <span className="font-brand-body text-[13px] text-brand-on-surface-variant">{t.category}, {formatDuration(t.duration)}</span>
+                      {t.detail && <span className="font-brand-body text-[13px] text-brand-on-surface-variant">{t.detail}</span>}
                     </span>
                     <span className={`shrink-0 w-6 h-6 rounded-full border flex items-center justify-center transition-colors duration-300 ${on ? "bg-brand-mulberry-wine border-brand-mulberry-wine text-brand-champagne-blush" : "border-brand-mulberry-wine/60 text-transparent"}`}>
                       <Check className="w-3.5 h-3.5" strokeWidth={1.8} autoAnimated={false} play={on} aria-hidden="true" />
@@ -231,9 +250,6 @@ export function BookingForm({ initialArtist = "any", initialTreatment }: { initi
               <FieldError id={`${id}-time-e`}>{errors.time}</FieldError>
             </div>
           </div>
-          <p aria-live="polite" className={`${BODY} text-[15px] ${endsLate ? "mt-5" : ""}`}>
-            {endsLate && `Your treatments take about ${formatDuration(minutes)}, which would run past 8:30 PM. An earlier start may suit you better.`}
-          </p>
         </Step>
 
         <Step n={4} title="How do we reach you?">
@@ -250,7 +266,7 @@ export function BookingForm({ initialArtist = "any", initialTreatment }: { initi
             </div>
             <div className="sm:col-span-2">
               <label htmlFor={`${id}-note`} className={FIELD_LABEL}>Anything we should know? (optional)</label>
-              <textarea id={`${id}-note`} rows={3} maxLength={600} value={note} onChange={(e) => setNote(e.target.value)} placeholder="Allergies, hair history, a wedding date, a look you love" className={`${FIELD} resize-none`} />
+              <textarea id={`${id}-note`} rows={3} maxLength={600} value={note} onChange={(e) => setNote(e.target.value)} placeholder="Your hair length, the area or finish you want, allergies, a wedding date" className={`${FIELD} resize-none`} />
             </div>
           </div>
         </Step>
@@ -269,7 +285,6 @@ export function BookingForm({ initialArtist = "any", initialTreatment }: { initi
                 </button>
               </li>
             ))}
-            <li className="pt-3 font-brand-body text-[14px] text-brand-on-surface-variant">About {formatDuration(minutes)} in total</li>
           </ul>
         ) : (
           <p className={`${BODY} mt-4 text-[15px]`}>{unsure ? "We'll help you choose your treatments." : "Your chosen treatments will appear here."}</p>
