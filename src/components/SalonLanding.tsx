@@ -373,10 +373,6 @@ export default function SalonLanding({ page = "home" }: { page?: "home" | "servi
                   );
                 })}
               </ul>
-              <Link href="/artists" className={`${TEXT_LINK} self-start`}>
-                <span className="link-line pb-1">Meet the artists</span>
-                <ArrowRight />
-              </Link>
             </div>
           </div>
         </section>

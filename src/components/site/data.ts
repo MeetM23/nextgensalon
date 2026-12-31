@@ -22,10 +22,11 @@ export const MAP_EMBED_SRC = `https://www.google.com/maps?q=${MAP_QUERY}&z=16&ou
 export const OPENS_AT = 10 * 60;
 export const CLOSES_AT = 20 * 60 + 30;
 
+/* The Artists page is hidden for now. To bring it back: add { href: "/artists", label: "Artists" }
+   here and remove the /artists redirect in next.config.ts. */
 export const NAV = [
   { href: "/services", label: "Services" },
   { href: "/about", label: "Our Story" },
-  { href: "/artists", label: "Artists" },
   { href: "/gallery", label: "Gallery" },
   { href: "/visit", label: "Visit" },
 ];

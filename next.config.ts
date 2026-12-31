@@ -9,6 +9,8 @@ const nextConfig: NextConfig = {
     return [
       { source: "/prototype-2", destination: "/", permanent: false },
       { source: "/prototype", destination: "/", permanent: false },
+      // The Artists page is hidden for now; temporary, so browsers do not remember it.
+      { source: "/artists", destination: "/", permanent: false },
     ];
   },
   turbopack: {

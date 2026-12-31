@@ -131,9 +131,9 @@ export default function AboutPage() {
 
       <Invitation
         title="Come and see for yourself"
-        copy="Browse the full menu for women and men, or meet the artists who will look after you."
+        copy="Browse the full menu for women and men, or see our work in the gallery."
         primary={{ href: "/services", label: "Explore Services" }}
-        secondary={{ href: "/artists", label: "Meet the Artists" }}
+        secondary={{ href: "/gallery", label: "View the Gallery" }}
       />
     </>
   );

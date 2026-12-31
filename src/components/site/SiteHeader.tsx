@@ -83,7 +83,7 @@ export default function SiteHeader({ onBook, hero = false }: { onBook?: () => vo
             >
               <Menu className="w-6 h-6" strokeWidth={HAIRLINE} aria-hidden="true" />
             </button>
-            <nav aria-label="Primary" className="hidden lg:flex items-center gap-8 xl:gap-10">{NAV.slice(0, 3).map(navLink)}</nav>
+            <nav aria-label="Primary" className="hidden lg:flex items-center gap-8 xl:gap-10">{NAV.slice(0, 2).map(navLink)}</nav>
           </div>
 
           {/* Full logo at rest; the monogram once the bar compacts */}
@@ -93,7 +93,7 @@ export default function SiteHeader({ onBook, hero = false }: { onBook?: () => vo
           </Link>
 
           <div className="flex items-center justify-end gap-8 xl:gap-10">
-            <nav aria-label="Secondary" className="hidden lg:flex items-center gap-8 xl:gap-10">{NAV.slice(3).map(navLink)}</nav>
+            <nav aria-label="Secondary" className="hidden lg:flex items-center gap-8 xl:gap-10">{NAV.slice(2).map(navLink)}</nav>
             {onBook ? (
               <button type="button" onClick={onBook} className={bookClass}>{bookLabel}</button>
             ) : (
