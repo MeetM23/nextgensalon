@@ -8,10 +8,10 @@ import { LABEL } from "./ui";
 
 /* The four crafts, as named on the home page */
 const CRAFTS = [
-  { title: "Hair Artistry", copy: "Cuts shaped to your face, colour with real depth and blow-dries built to last.", src: "/images/look-hair.jpg", href: "/gallery?category=hair" },
-  { title: "Skin & Nails", copy: "Botanical facials for calm, glowing skin, and gel nails that go the distance.", src: "/images/photo-skin.jpg", href: "/gallery?category=skin" },
-  { title: "Bridal & Occasion", copy: "HD makeup that still looks like skin, and updos that hold to the last dance.", src: "/images/photo-bridal.jpg", href: "/gallery?category=bridal" },
-  { title: "Grooming for Men", copy: "Tailored cuts, beard trims and scalp care. Sharp, simple, done right.", src: "/images/photo-men.jpg", href: "/gallery?category=men" },
+  { title: "Hair Artistry", copy: "Cuts, colour, hair spas and smoothing, shaped around the way you wear your hair.", src: "/images/look-hair.jpg", href: "/gallery?category=hair" },
+  { title: "Skin & Nails", copy: "Facials, masques and hand and foot rituals, with nails from soft neutrals to chrome.", src: "/images/photo-skin.jpg", href: "/gallery?category=skin" },
+  { title: "Bridal & Occasion", copy: "HD and airbrush makeup, upstyles and saree draping for weddings and celebrations.", src: "/images/photo-bridal.jpg", href: "/gallery?category=bridal" },
+  { title: "Grooming for Men", copy: "Precise cuts, beard trims, hair spas and skin care, shaped around how you like to look.", src: "/images/photo-men.jpg", href: "/gallery?category=men" },
 ];
 
 /** Large type index: pointing at a craft brings its picture into the arch. */

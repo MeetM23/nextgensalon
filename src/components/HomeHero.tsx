@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { ArrowDown, ArrowRight, HAIRLINE } from "@/components/icons";
+import { ArrowDown, HAIRLINE } from "@/components/icons";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 
 /* ===========================================================================
@@ -9,8 +9,8 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperti
  *   stage 0 → the opening: the headline and actions on the left, one tall
  *             portrait on the right. Nothing else competes with them.
  *   stage 1 → one scroll later the headline fades away and the other three
- *             guests deal out from behind the portrait into four arches, each with its craft, a line
- *             of copy and a link. Then the page scrolls on normally.
+ *             guests deal out from behind the portrait into four level arches, each filled by its
+ *             guest, with the salon menu's own heading, line and a link beneath. Then the page scrolls on normally.
  * One wheel notch / swipe / arrow key glides between the stages (same feel
  * as the /services story); a scrollbar drag scrubs it.
  *
@@ -20,12 +20,14 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperti
  * scrollbar drag writes them directly.
  * ========================================================================= */
 
+/* Headings and lines are the printed service menu's own words */
 const GUESTS = [
   {
     key: "hair",
     index: "01",
-    title: "Hair Artistry",
-    copy: "Cuts shaped to your face, colour with real depth and blow-dries built to last.",
+    label: "Hair",
+    title: "Hair, made yours",
+    copy: "Precise cuts, considered colour and restorative rituals, with every detail tailored to the way you wear your hair.",
     src: "/images/models/hair-v3.png",
     alt: "Model with long, glossy dark waves",
     ar: 829 / 1100,
@@ -35,19 +37,21 @@ const GUESTS = [
   {
     key: "bridal",
     index: "02",
-    title: "Bridal & Occasion",
-    copy: "HD makeup that still looks like skin, and updos that hold to the last dance.",
-    src: "/images/models/bridal-v3.png",
+    label: "Makeup",
+    title: "Makeup for your moment",
+    copy: "Barely there or made to turn heads, the right makeup brings out what you love about your look.",
+    src: "/images/models/bridal-v5.png",
     alt: "Bride with HD makeup, a sculpted chignon and gold jhumkas",
     ar: 746 / 1100,
     face: [0.36, 0.33],
-    ground: "var(--color-brand-champagne-blush)",
+    ground: "var(--color-brand-mulberry-wine)",
   },
   {
     key: "men",
     index: "03",
-    title: "Grooming for Men",
-    copy: "Tailored cuts, beard trims and restorative scalp care. Sharp, simple, done right.",
+    label: "Grooming",
+    title: "Grooming for him",
+    copy: "Keep it sharp with a tailored cut and beard trim, or refresh your look with a subtle colour change.",
     src: "/images/models/men-v3.png",
     alt: "Male model with a textured quiff, taper fade and sculpted beard",
     ar: 828 / 1100,
@@ -58,8 +62,9 @@ const GUESTS = [
     /* the focal portrait: direct gaze, the one large panel of the opening spread */
     key: "skin",
     index: "04",
-    title: "Skin & Nails",
-    copy: "Botanical facials for calm, glowing skin, and gel nails that go the distance.",
+    label: "Skin",
+    title: "Skin for her",
+    copy: "From precise finishing touches to nourishing facial rituals, give your skin the attention it deserves.",
     src: "/images/models/skin-v3.png",
     alt: "Model with dewy, luminous skin and a blush-pink manicure",
     ar: 773 / 1100,
@@ -76,17 +81,8 @@ const SCROLL_EVERY_MS = 100;
 const glideY = (from: number, to: number, k: number) => from + (to - from) * easeInOut(k);
 const sine = (t: number) => 0.5 - 0.5 * Math.cos(Math.PI * t);
 
-/* Stage 0 has no feathering at all: every figure is cropped cleanly by her panel. On the
-   way to the arches her foot and sides soften into the panel's flat ground. These veils of
-   the ground colour give the same picture as an animated mask, but only have to scale and fade. */
-const veil = (pct: number) => `color-mix(in srgb, var(--ground) ${pct}%, transparent)`;
-const FOOT_VEIL = `linear-gradient(to top, ${veil(100)} 7.5%, ${veil(70)} 32.5%, ${veil(25)} 65%, ${veil(0)})`;
-const sideVeil = (to: "left" | "right") => `linear-gradient(to ${to}, ${veil(100)}, ${veil(0)})`;
-const FOOT = "40%"; // share of the figure's height that softens
-const SIDE = "16%"; // share of her width that softens on each side
-
 type Rect = { left: number; top: number; width: number; height: number };
-/* Stand a figure in a stage-0 panel: scaled to over-fill the panel's width (so the panel
+/* Stand a figure in a panel or an arch: scaled to over-fill the panel's width (so the panel
    edge crops her, never a cut-out edge), her face centred on (ax, ay) of the panel */
 function stand(p: Rect, g: (typeof GUESTS)[number], fill: number, ay: number): Pose {
   const fw = p.width * fill;
@@ -95,6 +91,13 @@ function stand(p: Rect, g: (typeof GUESTS)[number], fill: number, ay: number): P
   const cx = Math.min(p.left + fw / 2, Math.max(p.left + p.width - fw / 2, want));
   const by = Math.max(p.top + p.height, p.top + ay * p.height + (1 - g.face[1]) * fh);
   return { cx, by, h: fh };
+}
+
+/* In her arch: the same crop, with the face never so high that the crown is lost */
+function fillArch(p: Rect, g: (typeof GUESTS)[number]): Pose {
+  const fill = clamp((0.95 * p.height) / p.width, 1, 1.14); // smaller in the squat arches of short phones
+  const fh = (p.width * fill) / g.ar;
+  return stand(p, g, fill, Math.max(0.42, (g.face[1] * fh) / p.height + 0.02));
 }
 
 type Pose = { cx: number; by: number; h: number }; // centre x, bottom y, height (px)
@@ -107,7 +110,7 @@ function layout(W: number, H: number, band: number) {
   const b: Pose[] = [];
   const pa: Rect[] = []; // stage-0 panels
   const text: Slot[] = [];
-  const arch: (Slot & { height: number })[] = [];
+  const arch: Rect[] = [];
   let sidePad = 24; // stage-1 page margin
   let head: number; // top of the stage-1 heading
 
@@ -124,25 +127,20 @@ function layout(W: number, H: number, band: number) {
       a.push(stand(focal, g, 1.14, 0.4));
     });
 
-    /* stage 1: an editorial arch gallery. Four tall arches, the 2nd and 4th dropped
-       a step lower, each guest standing inside hers; the copy left-aligned beneath */
-    const gap = 32;
+    /* stage 1: four level arches, each filled by its guest; the copy left-aligned beneath */
+    const gap = 24;
     const cw = (W - 2 * padX - 3 * gap) / 4;
     const headingH = 104;
-    const textH = 168;
-    const stagger = Math.min(56, 0.06 * H);
-    const archPad = 0.14 * cw; // air above the head inside the arch
-    const hb = Math.max(160, Math.min(cw * 1.12, H - 68 - headingH - 28 - archPad - stagger - textH - 28));
-    const total1 = headingH + 28 + archPad + hb + stagger + textH;
+    const textH = cw < 250 ? 214 : 176; // narrow columns wrap to more lines
+    const ah = Math.max(180, Math.min(cw * 1.4, H - 68 - headingH - 32 - 24 - textH - 28));
+    const total1 = headingH + 32 + ah + 24 + textH;
     head = 68 + Math.max(12, (H - 68 - total1) / 2);
-    const archTop = head + headingH + 28;
-    GUESTS.forEach((_, k) => {
-      const left = padX + k * (cw + gap);
-      const off = k % 2 ? stagger : 0;
-      const by = archTop + off + archPad + hb;
-      b.push({ cx: left + cw / 2, by, h: hb });
-      arch.push({ left, top: archTop + off, width: cw, height: archPad + hb });
-      text.push({ left, top: by + 22, width: cw });
+    const top = head + headingH + 32;
+    GUESTS.forEach((g, k) => {
+      const p = { left: padX + k * (cw + gap), top, width: cw, height: ah };
+      arch.push(p);
+      b.push(fillArch(p, g));
+      text.push({ left: p.left, top: top + ah + 24, width: cw });
     });
     sidePad = padX;
   } else {
@@ -159,26 +157,21 @@ function layout(W: number, H: number, band: number) {
       a.push(stand(focal, g, fill, Math.min(0.4, (g.face[1] * fh) / focal.height)));
     });
 
-    /* stage 1: a 2×2 arch gallery, the right column dropped a half step */
+    /* stage 1: a level 2×2 of the same arches */
     const padX = 20;
     const gap = 14;
     const cw = (W - 2 * padX - gap) / 2;
-    const headingH = W < 360 ? 98 : 70; // the heading takes two lines on the narrowest phones
-    const textH = 74;
-    const archPad = 0.12 * cw;
-    const stagger = Math.min(28, 0.03 * H);
-    const hb = Math.max(100, Math.min(cw * 1.08, (H - 68 - headingH - 16 - 2 * (archPad + textH) - gap - stagger - 16) / 2));
-    const total1 = headingH + 16 + 2 * (archPad + hb + textH) + gap + stagger;
+    const headingH = W < 360 ? 98 : 70; // the heading may take two lines on the narrowest phones
+    const textH = W < 640 ? 84 : 66; // a two-line title and the link
+    const ah = Math.max(104, Math.min(cw * 1.3, (H - 68 - headingH - 16 - 2 * (10 + textH) - gap - 16) / 2));
+    const total1 = headingH + 16 + 2 * (ah + 10 + textH) + gap;
     head = 68 + Math.max(8, (H - 68 - total1) / 2);
     const row1 = head + headingH + 16;
-    const row2 = row1 + archPad + hb + textH + gap;
-    GUESTS.forEach((_, k) => {
-      const left = padX + (k % 2) * (cw + gap);
-      const top = (k < 2 ? row1 : row2) + (k % 2 ? stagger : 0);
-      const by = top + archPad + hb;
-      b.push({ cx: left + cw / 2, by, h: hb });
-      arch.push({ left, top, width: cw, height: archPad + hb });
-      text.push({ left, top: by + 10, width: cw });
+    GUESTS.forEach((g, k) => {
+      const p = { left: padX + (k % 2) * (cw + gap), top: k < 2 ? row1 : row1 + ah + 10 + textH + gap, width: cw, height: ah };
+      arch.push(p);
+      b.push(fillArch(p, g));
+      text.push({ left: p.left, top: p.top + ah + 10, width: cw });
     });
     sidePad = padX;
   }
@@ -195,10 +188,10 @@ function panelBox(L: Layout, i: number) {
   return { width: Math.max(P0.width, P1.width), height, inner: Math.ceil(height * Math.max(1, P0.width / P1.width)) };
 }
 
-type Parts = Record<"panel" | "arch" | "figure" | "foot" | "left" | "right" | "line", HTMLElement>;
+type Parts = Record<"panel" | "arch" | "figure", HTMLElement>;
 const parts = (panel: HTMLElement): Parts => {
   const get = (n: string) => panel.querySelector<HTMLElement>(`[data-part="${n}"]`)!;
-  return { panel, arch: get("arch"), figure: get("figure"), foot: get("foot"), left: get("left"), right: get("right"), line: get("line") };
+  return { panel, arch: get("arch"), figure: get("figure") };
 };
 
 type Cast = {
@@ -226,7 +219,6 @@ function pose(L: Layout, i: number, t: number) {
     r: lerp(2, width / 2, k), // square editorial panel → arch
     s: width / P0.width,
     drop: panelBox(L, i).height - height, // the outer box hangs from the panel's foot
-    line: clamp((k - 0.35) / 0.5),
   };
 }
 
@@ -248,42 +240,30 @@ function looks(c: Cast, L: Layout, t: number): Look[] {
     ...c.copies.map((el, i) => lift(el, copy(i), (1 - copy(i)) * 20)),
   ];
   c.figures.forEach((f, i) => {
-    const { k, left, top, s, drop, line } = pose(L, i, t);
+    const { k, left, top, s, drop } = pose(L, i, t);
     const A = L.a[i];
     const B = L.b[i];
     const h = lerp(A.h, B.h, k);
     const w = h * GUESTS[i].ar;
-    const edge = lineEdge(L);
     out.push(
       /* the three behind the portrait appear as they leave it */
       { el: f.panel, opacity: i === 3 ? 1 : clamp(k * 5), transform: `translate3d(${left}px, ${top - drop}px, 0)` },
       { el: f.arch, transform: `translate3d(0, ${drop}px, 0) scale(${s})` },
       { el: f.figure, transform: `translate3d(${(lerp(A.cx, B.cx, k) - w / 2 - left) / s}px, ${(lerp(A.by, B.by, k) - h - top) / s}px, 0) scale(${h / A.h / s})` },
-      { el: f.foot, opacity: k, transform: `scaleY(${k})` },
-      { el: f.left, transform: `scaleX(${k})` },
-      { el: f.right, transform: `scaleX(${k})` },
-      { el: f.line, opacity: line, transform: `translate3d(${edge}px, ${drop + edge}px, 0)` },
     );
   });
   return out;
 }
-const lineEdge = (L: Layout) => (L.mobile ? 5 : 8);
 
-/* The few things the compositor cannot carry: corner radii, the hairline's size (a 1px line
-   cannot be scaled without changing weight) and what is interactive */
+/* The few things the compositor cannot carry: corner radii and what is interactive */
 function details(c: Cast, L: Layout, t: number) {
   const { introOut, textIn, copy } = copyAt(t);
   setLive(c.intro, introOut <= 0.5);
   setLive(c.heading, textIn > 0.6, textIn < 0.5);
   c.copies.forEach((el, i) => setLive(el, copy(i) > 0.6, copy(i) < 0.5));
   c.figures.forEach((f, i) => {
-    const { width, height, r, s, line } = pose(L, i, t);
+    const { r, s } = pose(L, i, t);
     f.arch.style.borderRadius = `${r / s}px ${r / s}px 0 0`;
-    if (line === 0) return;
-    const edge = lineEdge(L);
-    f.line.style.width = `${width - 2 * edge}px`;
-    f.line.style.height = `${height - edge}px`;
-    f.line.style.borderRadius = `${r}px ${r}px 0 0`;
   });
 }
 function setLive(el: HTMLElement, live: boolean, hidden?: boolean) {
@@ -624,20 +604,19 @@ export default function HomeHero({ onBook }: { onBook: () => void }) {
             <div>
               <span className="flex items-center gap-3 font-brand-eyebrow text-[11px] sm:text-brand-eyebrow max-sm:tracking-[0.16em] uppercase text-brand-on-surface-variant whitespace-nowrap">
                 <span className="block h-px w-8 bg-brand-eucalyptus" aria-hidden="true" />
-                Four specialities · One studio
+                Hair · Skin · Beauty · Grooming
               </span>
               <h2 className="mt-2 lg:mt-3 font-brand-display text-brand-mulberry-wine text-[28px] lg:text-[44px] leading-[1.05] tracking-[-0.01em]">
-                Start with <span className="text-brand-wine-80">what you came for.</span>
+                Make time for you
               </h2>
             </div>
             {!L.mobile && (
               <div className="flex flex-col items-start gap-4 max-w-[340px] pb-1">
                 <p className="font-brand-body text-[16px] leading-[1.65] text-brand-on-surface-variant">
-                  Come for one thing or book the lot. Either way, the visit is planned around you.
+                  A fresh look or an hour to recharge. Choose the kind of care that feels right for you today.
                 </p>
-                <a href="/services" className="group inline-flex items-center gap-3 font-brand-label text-brand-label-md uppercase text-brand-mulberry-wine">
+                <a href="/services" className="font-brand-label text-brand-label-md uppercase text-brand-mulberry-wine">
                   <span className="link-line pb-0.5">All services</span>
-                  <ArrowRight className="w-4 h-4" strokeWidth={HAIRLINE} aria-hidden="true" />
                 </a>
               </div>
             )}
@@ -673,18 +652,8 @@ export default function HomeHero({ onBook }: { onBook: () => void }) {
                         sizes={focal ? "(max-width: 1023px) calc(120vw - 48px), 40vw" : "(max-width: 1024px) 60vw, 34vw"}
                         className="object-contain object-bottom"
                       />
-                      <div data-part="foot" className="absolute inset-x-0 bottom-0 origin-bottom will-change-[transform,opacity]" style={{ height: FOOT, background: FOOT_VEIL, opacity: 0 }} />
-                      <div data-part="left" className="absolute inset-y-0 -left-px origin-left will-change-transform" style={{ width: SIDE, background: sideVeil("right"), transform: "scaleX(0)" }} />
-                      <div data-part="right" className="absolute inset-y-0 -right-px origin-right will-change-transform" style={{ width: SIDE, background: sideVeil("left"), transform: "scaleX(0)" }} />
                     </div>
                   </div>
-                  {/* fine ivory inner hairline, drawn in as the arch forms */}
-                  <div
-                    data-part="line"
-                    aria-hidden="true"
-                    className="absolute left-0 top-0 border border-b-0 border-brand-ivory/70 pointer-events-none will-change-[transform,opacity] [contain:strict]"
-                    style={{ opacity: 0 }}
-                  />
                 </div>
               </div>
             );
@@ -709,15 +678,14 @@ export default function HomeHero({ onBook }: { onBook: () => void }) {
                 }}
                 aria-hidden="true"
               >
-                <span className="font-brand-eyebrow text-[11px] lg:text-brand-eyebrow uppercase text-brand-wine-80 tabular-nums">{g.index}</span>
-                <h3 className="mt-0.5 lg:mt-1 font-brand-display text-brand-mulberry-wine text-[19px] lg:text-[24px] xl:text-[27px] leading-[1.15]">{g.title}</h3>
+                <h3 className="font-brand-display text-brand-mulberry-wine text-[18px] sm:text-[22px] lg:text-[23px] xl:text-[26px] leading-[1.15]">{g.title}</h3>
                 {!L.mobile && <p className="mt-2 font-brand-body text-[15px] leading-[1.6] text-brand-on-surface-variant">{g.copy}</p>}
                 <a
                   href="/services"
-                  className="group mt-0 lg:mt-3 max-lg:py-2 inline-flex items-center gap-2 font-brand-label text-[11px] lg:text-brand-label-md uppercase text-brand-mulberry-wine"
+                  aria-label={`Explore ${g.label.toLowerCase()} services`}
+                  className="lg:mt-3 max-lg:py-2 font-brand-label text-[11px] lg:text-brand-label-md uppercase text-brand-mulberry-wine"
                 >
-                  <span className="link-line pb-0.5">Explore</span>
-                  <ArrowRight className="w-3.5 h-3.5" strokeWidth={HAIRLINE} aria-hidden="true" />
+                  <span className="border-b border-brand-mulberry-wine/35 hover:border-brand-mulberry-wine pb-1 transition-colors duration-300">Explore</span>
                 </a>
               </div>
             );
@@ -778,7 +746,7 @@ export default function HomeHero({ onBook }: { onBook: () => void }) {
               {GUESTS.map((g) => (
                 <span key={g.key} className="font-brand-label text-[11px] tracking-[0.16em] uppercase text-brand-on-surface-variant">
                   <span className="mr-3 text-brand-wine-80 tabular-nums">{g.index}</span>
-                  {g.title}
+                  {g.label}
                 </span>
               ))}
             </div>

@@ -26,7 +26,7 @@ export default function SiteFooter() {
         </div>
 
         <div className="mt-16 md:mt-24 pt-10 border-t border-brand-champagne-blush/20 grid grid-cols-2 lg:grid-cols-12 gap-x-8 gap-y-10">
-          <div className="col-span-2 lg:col-span-3">
+          <div className="col-span-2 lg:col-span-2">
             <Image src="/images/logo-rosegold.png" alt="NextGen Salon" width={1600} height={1014} sizes="150px" className="h-[84px] w-auto -ml-1" />
           </div>
           <div className="max-[359px]:col-span-2 lg:col-span-3 flex flex-col gap-3">
@@ -56,9 +56,9 @@ export default function SiteFooter() {
               <a href={WHATSAPP_HREF} target="_blank" rel="noopener noreferrer" className={`link-line pb-0.5 ${TAP}`}>WhatsApp</a>
             </span>
           </div>
-          <nav aria-label="Footer" className="col-span-2 lg:col-span-2 flex flex-col gap-3">
+          <nav aria-label="Footer" className="col-span-2 lg:col-span-3 flex flex-col gap-3">
             <span className={COLUMN_LABEL}>Explore</span>
-            <ul className="grid grid-cols-2 lg:grid-cols-1 gap-x-8 gap-y-3 lg:gap-y-1.5">
+            <ul className="grid grid-cols-2 gap-x-8 gap-y-3 lg:gap-y-1.5">
               {FOOTER_NAV.map((l) => (
                 <li key={l.href}>
                   <Link href={l.href} className={`${COLUMN_TEXT} link-line pb-0.5 whitespace-nowrap ${TAP}`}>{l.label}</Link>

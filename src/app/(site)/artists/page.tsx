@@ -16,13 +16,13 @@ export const metadata: Metadata = {
 const EXPERTISE: Array<{ need: string; artist: ArtistId; treatment?: string }> = [
   { need: "A precision cut", artist: "ananya", treatment: "w-cut" },
   { need: "Balayage", artist: "ananya", treatment: "w-balayage" },
-  { need: "Colour correction", artist: "ananya" },
+  { need: "Global hair colour", artist: "ananya", treatment: "w-global" },
   { need: "A tailored cut for men", artist: "rohan", treatment: "m-cut" },
   { need: "A beard trim", artist: "rohan", treatment: "m-beard" },
   { need: "A scalp purifying ritual", artist: "rohan", treatment: "m-scalp" },
   { need: "Bridal makeup", artist: "meera", treatment: "w-bridal" },
-  { need: "HD occasion makeup", artist: "meera", treatment: "w-party" },
-  { need: "Skin prep before an event", artist: "meera" },
+  { need: "Wedding party makeup", artist: "meera", treatment: "w-party" },
+  { need: "An occasion upstyle", artist: "meera", treatment: "w-upstyle" },
 ];
 
 function ArtistActions({ artist, center = false }: { artist: Artist; center?: boolean }) {
@@ -113,7 +113,7 @@ export default function ArtistsPage() {
             shaped to your bone structure and the way your hair falls, and hand-painted colour that grows out softly.
           </p>
           <ul className={`reveal max-w-[500px] border-b ${HAIR}`}>
-            {["Precision cuts", "Balayage & dimensional colour", "Colour correction"].map((s) => (
+            {["Precision cuts", "Balayage & dimensional colour", "Global hair colour"].map((s) => (
               <li key={s} className={`py-4 border-t ${HAIR} font-brand-headline text-[21px] leading-tight text-brand-mulberry-wine`}>{s}</li>
             ))}
           </ul>
@@ -131,7 +131,7 @@ export default function ArtistsPage() {
             </div>
             <p className={`reveal ${LEAD}`}>
               Rohan leads men&rsquo;s grooming and texture. Each cut starts with your face, your hair&rsquo;s texture and how much
-              time you want to spend on it in the morning, and ends with a styling lesson so it works at home too.
+              time you want to spend on it in the morning.
             </p>
             <p className={`reveal ${DISPLAY} text-[24px] sm:text-[30px] leading-[1.3] text-brand-mulberry-wine`}>
               Tailored cuts, beard trims and scalp care.
@@ -156,11 +156,11 @@ export default function ArtistsPage() {
           </div>
           <div className="reveal order-3 flex flex-col gap-5 text-center lg:text-left">
             <p className={LEAD}>
-              Meera looks after brides, families and big evenings. It begins with a private trial and careful skin prep, so the
-              makeup on the day looks like skin.
+              Meera looks after brides, families and big evenings. The makeup is designed around your features and
+              the look you love, for the wedding and every event around it.
             </p>
             <p className={BODY}>
-              Specialities: bridal trials, HD makeup that looks like skin, and sculpted updos.
+              Specialities: HD and airbrush makeup, occasion upstyles and saree draping.
             </p>
           </div>
         </div>

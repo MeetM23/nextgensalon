@@ -3,12 +3,12 @@
 import Image from "next/image";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { ArrowLeft, ArrowRight, BrandWhatsapp, Check, Search, useIconPress } from "@/components/icons";
-import { TREATMENTS, type Gender, type Treatment } from "@/components/site/treatments";
+import { MENU_GROUPS, TREATMENTS, type Gender, type Treatment } from "@/components/site/treatments";
 
 /* ===========================================================================
- * Treatment menu — Women / Men tabs, category chips, search, a filter panel
- * (sort, quick tags), WhatsApp enquiry and "Add to visit". The treatments
- * themselves live in site/treatments.ts.
+ * Treatment menu — Women / Men tabs, six picture categories, a second row of
+ * choices where a category needs it, search, WhatsApp enquiry and "Add to
+ * visit". The treatments themselves live in site/treatments.ts.
  * Designed to fit one screen: cards sit in a single swipeable row, with an
  * option to expand into the full grid.
  * Brand: Eucalyptus only for the small counters (Wine text on it 5.4:1),
@@ -20,8 +20,10 @@ export const whatsappLink = (message: string) =>
   `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
 export const enquiryMessage = (names: string[]) =>
   names.length === 1
-    ? `Hello NextGen Salon, I'd like to know more about "${names[0]}" — pricing and availability, please.`
-    : `Hello NextGen Salon, I'd like to plan a visit for:\n${names.map((n) => `• ${n}`).join("\n")}\nCould you share pricing and availability?`;
+    ? `Hello, I would like to enquire about ${names[0]} at NextGen Salon.`
+    : `Hello, I would like to enquire about these services at NextGen Salon:\n${names.map((n) => `• ${n}`).join("\n")}`;
+/** The name alone is ambiguous: "Haircut" is on both menus */
+export const enquiryName = (t: Treatment, option?: string) => `${t.name}${option ? `, ${option}` : ""} (${t.gender})`;
 
 export function WhatsAppIcon({ className = "w-4 h-4" }: { className?: string }) {
   return (
@@ -29,26 +31,19 @@ export function WhatsAppIcon({ className = "w-4 h-4" }: { className?: string }) 
   );
 }
 
-/* ---------- Filter definitions ---------- */
-type SortKey = "curated" | "name";
-
-const SORTS: Array<{ key: SortKey; label: string }> = [
-  { key: "curated", label: "Menu order" },
-  { key: "name", label: "A to Z" },
-];
+const search = (list: Treatment[], query: string) => {
+  const words = query.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  return list.filter((t) => {
+    const text = `${t.name} ${t.category} ${t.description} ${t.tags.join(" ")} ${t.options?.join(" ") ?? ""}`.toLowerCase();
+    return words.every((w) => text.includes(w));
+  });
+};
 
 /* ---------- Class recipes ---------- */
 const LABEL = "font-brand-eyebrow text-brand-label-md uppercase";
 const HAIR = "border-brand-mulberry-wine/15";
-const PANEL_LABEL = "font-brand-eyebrow text-brand-label-md uppercase text-brand-on-surface-variant";
 const CHIP =
-  "shrink-0 whitespace-nowrap px-3.5 py-2.5 font-brand-eyebrow text-brand-label-md uppercase transition-colors duration-300 cursor-pointer";
-const OPTION =
-  "px-3.5 py-2 font-brand-body text-[14px] border transition-colors duration-300 cursor-pointer whitespace-nowrap";
-const optionState = (on: boolean) =>
-  on
-    ? "bg-brand-mulberry-wine border-brand-mulberry-wine text-brand-champagne-blush"
-    : "bg-transparent border-brand-mulberry-wine/25 text-brand-mulberry-wine hover:border-brand-mulberry-wine";
+  "shrink-0 whitespace-nowrap px-4 py-2.5 border font-brand-body text-[15px] transition-colors duration-300 cursor-pointer";
 
 /* Slider arrow button: hover plays the arrow, and each press replays it (touch included) */
 function SlideButton({
@@ -92,54 +87,35 @@ export default function TreatmentMenu({
 }) {
   const card = tone === "blush" ? "bg-brand-ivory" : "bg-brand-champagne-blush";
   const [gender, setGender] = useState<Gender>("Women");
-  const [category, setCategory] = useState("All");
+  const [category, setCategory] = useState(MENU_GROUPS.Women[0].categories[0]);
   const [query, setQuery] = useState("");
-  const [filtersOpen, setFiltersOpen] = useState(false);
-  const [sort, setSort] = useState<SortKey>("curated");
-  const [tags, setTags] = useState<string[]>([]);
   const [expanded, setExpanded] = useState(false);
 
-  const counts = useMemo(
-    () => ({
-      Women: TREATMENTS.filter((t) => t.gender === "Women").length,
-      Men: TREATMENTS.filter((t) => t.gender === "Men").length,
-    }),
-    []
+  const groups = MENU_GROUPS[gender];
+  const group = groups.find((g) => g.categories.includes(category)) ?? groups[0];
+  const ofGender = useMemo(() => TREATMENTS.filter((t) => t.gender === gender), [gender]);
+  const searching = query.trim() !== "";
+
+  /* A search looks through the whole women's or men's menu, whatever category is open */
+  const results = useMemo(
+    () => (searching ? search(ofGender, query) : ofGender.filter((t) => t.category === category)),
+    [searching, ofGender, category, query],
+  );
+  /* Nothing here, but the other menu has it: "beard" typed under Women */
+  const other: Gender = gender === "Women" ? "Men" : "Women";
+  const elsewhere = useMemo(
+    () => (searching && !results.length ? search(TREATMENTS.filter((t) => t.gender === other), query).length : 0),
+    [searching, results, other, query],
   );
 
-  const ofGender = useMemo(() => TREATMENTS.filter((t) => t.gender === gender), [gender]);
-  const categories = useMemo(() => ["All", ...new Set(ofGender.map((t) => t.category))], [ofGender]);
-  const quickTags = useMemo(() => [...new Set(ofGender.flatMap((t) => t.tags))], [ofGender]);
-
-  const results = useMemo(() => {
-    const q = query.trim().toLowerCase();
-    const list = ofGender.filter(
-      (t) =>
-        (category === "All" || t.category === category) &&
-        (tags.length === 0 || t.tags.some((tag) => tags.includes(tag))) &&
-        (!q || `${t.name} ${t.category} ${t.description} ${t.tags.join(" ")} ${t.options?.join(" ") ?? ""}`.toLowerCase().includes(q))
-    );
-    if (sort === "name") list.sort((a, b) => a.name.localeCompare(b.name));
-    return list;
-  }, [ofGender, category, query, sort, tags]);
-
-  const activeFilters = (sort !== "curated" ? 1 : 0) + tags.length;
-
+  const open = (c: string) => {
+    setCategory(c);
+    setQuery("");
+    setExpanded(false);
+  };
   const switchGender = (g: Gender) => {
     setGender(g);
-    setCategory("All");
-    setTags([]);
-  };
-
-  const resetFilters = () => {
-    setSort("curated");
-    setTags([]);
-  };
-
-  const resetAll = () => {
-    resetFilters();
-    setCategory("All");
-    setQuery("");
+    open(MENU_GROUPS[g][0].categories[0]);
   };
 
   /* ---------- Slider state ---------- */
@@ -147,7 +123,7 @@ export default function TreatmentMenu({
   const [canPrev, setCanPrev] = useState(false);
   const [canNext, setCanNext] = useState(false);
   const [progress, setProgress] = useState(0);
-  const sliderKey = `${gender}|${category}|${query}|${sort}|${tags.join(",")}|${expanded}`;
+  const sliderKey = `${gender}|${category}|${query}|${expanded}`;
 
   const measure = () => {
     const el = scroller.current;
@@ -185,7 +161,7 @@ export default function TreatmentMenu({
               Build your visit.
             </h2>
             <p className="font-brand-body text-[16px] leading-[1.7] text-brand-on-surface-variant max-w-[520px] text-pretty">
-              Add what you like to your visit, or ask about any treatment on WhatsApp. Every one starts with a
+              Pick a category, add what you like, or ask about any treatment on WhatsApp. Every one starts with a
               free consultation.
             </p>
           </div>
@@ -205,117 +181,69 @@ export default function TreatmentMenu({
                   }`}
                 >
                   {g}
-                  <span
-                    className={`min-w-6 h-6 px-1.5 rounded-full inline-flex items-center justify-center font-brand-body text-[11px] tracking-normal tabular-nums ${
-                      active ? "bg-brand-eucalyptus text-brand-mulberry-wine" : "bg-brand-mulberry-wine/10 text-brand-mulberry-wine"
-                    }`}
-                  >
-                    {counts[g]}
-                  </span>
                 </button>
               );
             })}
           </div>
         </div>
 
-        {/* Toolbar: categories · search · filters */}
-        <div className={`reveal mt-12 pb-5 border-b ${HAIR} flex flex-col lg:flex-row lg:items-center gap-4 lg:gap-6`}>
-          <div className="flex-1 min-w-0 flex flex-nowrap gap-0.5 overflow-x-auto no-scrollbar -mx-6 px-6 lg:mx-0 lg:px-0 lg:flex-wrap lg:overflow-visible" role="group" aria-label="Category">
-            {categories.map((c) => (
+        {/* Step 1: what is it for? Six pictures, all in view */}
+        <div className="reveal mt-12 grid grid-cols-3 lg:grid-cols-6 gap-x-3 sm:gap-x-5 gap-y-6" role="group" aria-label="Choose a category">
+          {groups.map((g) => {
+            const on = !searching && g === group;
+            return (
               <button
-                key={c}
+                key={gender + g.label}
                 type="button"
-                aria-pressed={c === category}
-                onClick={() => setCategory(c)}
-                className={`${CHIP} ${c === category ? "bg-brand-mulberry-wine text-brand-champagne-blush" : "text-brand-on-surface-variant hover:text-brand-mulberry-wine"}`}
+                aria-pressed={on}
+                onClick={() => open(g.categories[0])}
+                className="group/tile flex flex-col items-center gap-3 cursor-pointer focus-visible:outline focus-visible:outline-1 focus-visible:outline-offset-4 focus-visible:outline-brand-mulberry-wine"
               >
-                {c}
-              </button>
-            ))}
-          </div>
-
-          <div className="flex items-stretch gap-3 shrink-0">
-            <label className="relative flex-1 lg:flex-none lg:w-[250px]">
-              <span className="sr-only">Search treatments</span>
-              <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-brand-wine-80" strokeWidth={1.3} aria-hidden="true" />
-              <input
-                type="search"
-                value={query}
-                onChange={(e) => setQuery(e.target.value)}
-                placeholder="Search treatments…"
-                className="w-full h-full min-h-11 bg-transparent border border-brand-mulberry-wine/25 pl-11 pr-4 font-brand-body text-[15px] text-brand-mulberry-wine placeholder:text-brand-wine-80 focus:outline-none focus:border-brand-mulberry-wine transition-colors"
-              />
-            </label>
-            <button
-              type="button"
-              aria-expanded={filtersOpen}
-              aria-controls="menu-filters"
-              onClick={() => setFiltersOpen((o) => !o)}
-              className={`inline-flex items-center gap-2.5 px-6 ${LABEL} font-semibold bg-brand-mulberry-wine text-brand-champagne-blush hover:bg-brand-wine-80 transition-colors duration-300 cursor-pointer`}
-            >
-              Filters
-              {activeFilters > 0 && (
-                <span className="w-5 h-5 rounded-full bg-brand-eucalyptus text-brand-mulberry-wine font-brand-body text-[11px] tracking-normal inline-flex items-center justify-center">
-                  {activeFilters}
+                <span className={`relative block w-full aspect-[4/5] rounded-t-full overflow-hidden bg-brand-mulberry-wine/10 outline outline-offset-4 transition-[outline-color] duration-300 ${on ? "outline-brand-mulberry-wine" : "outline-transparent"}`}>
+                  <Image src={g.image} alt="" fill sizes="(max-width: 1024px) 30vw, 190px" className="object-cover transition-transform duration-[1200ms] group-hover/tile:scale-105" />
                 </span>
-              )}
-            </button>
-          </div>
+                <span className={`mt-1 px-2 py-1 font-brand-headline text-[17px] sm:text-[20px] leading-tight text-center transition-colors duration-300 ${on ? "bg-brand-mulberry-wine text-brand-champagne-blush" : "text-brand-mulberry-wine"}`}>{g.label}</span>
+              </button>
+            );
+          })}
         </div>
 
-        {/* Filter panel */}
-        {filtersOpen && (
-          <div id="menu-filters" className={`fade-swap mt-5 px-6 py-6 md:px-7 border ${HAIR} flex flex-col gap-6`}>
-            <div className="flex flex-wrap gap-x-12 gap-y-6">
-              <div className="flex flex-col gap-3">
-                <label htmlFor="menu-sort" className={`${PANEL_LABEL} mb-3`}>Sort By</label>
-                <select
-                  id="menu-sort"
-                  value={sort}
-                  onChange={(e) => setSort(e.target.value as SortKey)}
-                  className="field-select min-w-[220px] bg-transparent border border-brand-mulberry-wine/25 pl-3.5 pr-9 py-2 font-brand-body text-[14px] text-brand-mulberry-wine cursor-pointer focus:outline-none focus:border-brand-mulberry-wine"
-                  style={{ backgroundPosition: "right 12px center" }}
+        {/* Step 2: narrow it down, or search the whole menu */}
+        <div className={`mt-10 pb-6 border-b ${HAIR} flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4`}>
+          {searching ? (
+            <p className="font-brand-body text-[16px] text-brand-mulberry-wine">
+              {results.length} {results.length === 1 ? "match" : "matches"} in the {gender === "Women" ? "women\u2019s" : "men\u2019s"} menu
+            </p>
+          ) : group.categories.length > 1 ? (
+            <div className="flex flex-wrap gap-2" role="group" aria-label={`${group.label} categories`}>
+              {group.categories.map((c) => (
+                <button
+                  key={c}
+                  type="button"
+                  aria-pressed={c === category}
+                  onClick={() => open(c)}
+                  className={`${CHIP} ${c === category ? "bg-brand-mulberry-wine border-brand-mulberry-wine text-brand-champagne-blush" : "border-brand-mulberry-wine/25 text-brand-mulberry-wine hover:border-brand-mulberry-wine"}`}
                 >
-                  {SORTS.map((s) => (
-                    <option key={s.key} value={s.key}>
-                      {s.label}
-                    </option>
-                  ))}
-                </select>
-              </div>
-            </div>
-
-            <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-4">
-              <fieldset className="flex flex-col gap-3">
-                <legend className={`${PANEL_LABEL} mb-3`}>Quick Tags</legend>
-                <div className="flex flex-wrap gap-2">
-                  {quickTags.map((tag) => {
-                    const on = tags.includes(tag);
-                    return (
-                      <button
-                        key={tag}
-                        type="button"
-                        aria-pressed={on}
-                        onClick={() => setTags((list) => (on ? list.filter((x) => x !== tag) : [...list, tag]))}
-                        className={`${OPTION} ${optionState(on)}`}
-                      >
-                        {tag}
-                      </button>
-                    );
-                  })}
-                </div>
-              </fieldset>
-              <div className="flex items-center gap-6 shrink-0">
-                <span className="font-brand-body text-sm text-brand-on-surface-variant tabular-nums">
-                  {results.length} {results.length === 1 ? "treatment" : "treatments"}
-                </span>
-                <button type="button" onClick={resetFilters} className={`${LABEL} text-brand-mulberry-wine link-line pb-1 cursor-pointer`}>
-                  Reset
+                  {c}
                 </button>
-              </div>
+              ))}
             </div>
-          </div>
-        )}
+          ) : (
+            <p className="font-brand-headline text-[22px] text-brand-mulberry-wine">{category}</p>
+          )}
+
+          <label className="relative shrink-0 lg:w-[280px]">
+            <span className="sr-only">Search treatments</span>
+            <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-brand-wine-80" strokeWidth={1.3} aria-hidden="true" />
+            <input
+              type="search"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder={`Search the ${gender === "Women" ? "women\u2019s" : "men\u2019s"} menu`}
+              className="w-full min-h-11 bg-transparent border border-brand-mulberry-wine/25 pl-11 pr-4 font-brand-body text-[16px] lg:text-[15px] text-brand-mulberry-wine placeholder:text-brand-wine-80 focus:outline-none focus:border-brand-mulberry-wine transition-colors"
+            />
+          </label>
+        </div>
 
         {/* Results */}
         <p className="sr-only" aria-live="polite">
@@ -374,7 +302,7 @@ export default function TreatmentMenu({
                   onClick={() => setExpanded((e) => !e)}
                   className={`${LABEL} max-lg:relative max-lg:after:absolute max-lg:after:-inset-y-3 max-lg:after:-inset-x-2 max-lg:after:content-[''] text-brand-mulberry-wine link-line pb-1 cursor-pointer shrink-0`}
                 >
-                  {expanded ? "Collapse menu" : `View full menu (${results.length})`}
+                  {expanded ? "Show less" : `Show all ${results.length}`}
                 </button>
               )}
             </div>
@@ -382,9 +310,22 @@ export default function TreatmentMenu({
         ) : (
           <div className={`mt-8 py-16 flex flex-col items-center text-center gap-4 border ${HAIR}`}>
             <p className="font-brand-headline text-[24px] text-brand-mulberry-wine">Nothing matches that yet.</p>
-            <p className="font-brand-body text-[15px] text-brand-on-surface-variant">Try a different word, or clear the filters.</p>
-            <button type="button" onClick={resetAll} className={`${LABEL} text-brand-mulberry-wine link-line pb-1 cursor-pointer`}>
-              Clear all
+            <p className="font-brand-body text-[15px] text-brand-on-surface-variant">Try a different word, or browse by category.</p>
+            {elsewhere > 0 && (
+              <button
+                type="button"
+                onClick={() => {
+                  setGender(other);
+                  setCategory(MENU_GROUPS[other][0].categories[0]);
+                  setExpanded(false);
+                }}
+                className={`${LABEL} min-h-11 px-6 py-3 bg-brand-mulberry-wine text-brand-champagne-blush cursor-pointer`}
+              >
+                See {elsewhere} in the {other === "Men" ? "men\u2019s" : "women\u2019s"} menu
+              </button>
+            )}
+            <button type="button" onClick={() => setQuery("")} className={`${LABEL} text-brand-mulberry-wine link-line pb-1 cursor-pointer`}>
+              Clear search
             </button>
           </div>
         )}
@@ -409,60 +350,36 @@ function TreatmentCard({
   return (
     <article
       data-icon-trigger
-      className={`group flex flex-col ${surface} border p-6 transition-colors duration-500 ${
+      className={`group flex flex-col ${surface} border overflow-hidden transition-colors duration-500 ${
         slide ? "snap-start shrink-0 w-[86%] sm:w-[calc((100%-20px)/2)] xl:w-[calc((100%-40px)/3)]" : ""
       } ${added ? "border-brand-mulberry-wine" : "border-transparent hover:border-brand-mulberry-wine/30"}`}
     >
-      <div className="flex gap-4">
-        {/* Arch thumbnail — echoes the studio's arched mirrors */}
-        <div className="relative w-14 h-[72px] shrink-0 overflow-hidden rounded-t-full bg-brand-mulberry-wine/10">
-          <Image src={t.image} alt="" fill sizes="56px" className="object-cover transition-transform duration-[1200ms] group-hover:scale-110" />
-        </div>
-        <div className="min-w-0 flex flex-col gap-2">
-          <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
-            <span className="font-brand-eyebrow text-[11px] tracking-[0.16em] uppercase text-brand-mulberry-wine">
-              {t.gender}
-            </span>
-            <span className="font-brand-eyebrow text-[11px] tracking-[0.16em] uppercase text-brand-on-surface-variant">· {t.category}</span>
-          </div>
-          <h3 className="font-brand-headline text-[22px] leading-[1.2] text-brand-mulberry-wine">{t.name}</h3>
-        </div>
+      <div className="relative w-full aspect-[5/4] overflow-hidden bg-brand-mulberry-wine/10">
+        <Image src={t.image} alt="" fill sizes="(max-width: 640px) 86vw, (max-width: 1280px) 48vw, 390px" className="object-cover object-[50%_30%] transition-transform duration-[1200ms] group-hover:scale-105" />
       </div>
 
-      <p className="mt-4 font-brand-body text-[15px] leading-[1.6] text-brand-on-surface-variant">
-        {t.description}
-      </p>
-
-      {/* Hair lengths, areas or finishes this treatment comes in */}
-      {t.options && (
-        <details className="mt-3 font-brand-body text-[14px] leading-[1.6] text-brand-on-surface-variant">
-          <summary className="w-fit py-1.5 text-brand-mulberry-wine underline underline-offset-4 decoration-brand-mulberry-wine/30 hover:decoration-brand-mulberry-wine cursor-pointer">
-            {t.detail}
-          </summary>
-          <ul className="pt-2 list-disc pl-4 marker:text-brand-eucalyptus">
-            {t.options.map((o) => (
-              <li key={o}>{o}</li>
-            ))}
-          </ul>
-        </details>
+      <div className="flex-1 flex flex-col p-6">
+      <h3 className="font-brand-headline text-[24px] leading-[1.2] text-brand-mulberry-wine">{t.name}</h3>
+      <p className="mt-3 font-brand-body text-[16px] leading-[1.6] text-brand-on-surface-variant">{t.description}</p>
+      {(t.options || t.detail) && (
+        <p className="mt-3 font-brand-body text-[14px] leading-[1.6] text-brand-mulberry-wine">
+          {t.options ? t.options.join(" · ") : t.detail}
+        </p>
       )}
 
-      {/* Narrow cards (phones, 2-up tablets): detail + Enquire share a row and the
+      {/* Narrow cards (phones, 2-up tablets): Enquire takes a row and the
           Add button takes its own full-width row; wide cards keep one row. */}
       <div className="@container mt-auto pt-5">
         <div className={`pt-4 border-t ${HAIR} flex flex-wrap items-center gap-x-2 gap-y-3`}>
-          {t.detail && !t.options && (
-            <span className="font-brand-body text-[14px] text-brand-on-surface-variant whitespace-nowrap">{t.detail}</span>
-          )}
             <a
-              href={whatsappLink(enquiryMessage([t.name]))}
+              href={whatsappLink(enquiryMessage([enquiryName(t)]))}
               target="_blank"
               rel="noopener noreferrer"
               aria-label={`Enquire about ${t.name} on WhatsApp`}
               className="ml-auto shrink-0 inline-flex items-center gap-1.5 max-lg:min-h-11 pl-2 pr-0 @[20rem]:px-1.5 py-2 font-brand-label text-[11px] font-bold tracking-[0.14em] uppercase text-brand-mulberry-wine"
             >
               <WhatsAppIcon className="w-4 h-4" />
-              <span className="link-line pb-0.5">Enquire</span>
+              <span className="link-line pb-0.5">Enquire now</span>
             </a>
           <button
             type="button"
@@ -486,6 +403,7 @@ function TreatmentCard({
             )}
           </button>
         </div>
+      </div>
       </div>
     </article>
   );

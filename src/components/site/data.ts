@@ -77,10 +77,10 @@ export const artistById = (id: ArtistId) => ARTISTS.find((a) => a.id === id)!;
 export type CategoryId = "hair" | "colour" | "skin" | "bridal" | "nails" | "men" | "interiors";
 
 export const CATEGORIES: Array<{ id: CategoryId; label: string; /** Belgiano sets apostrophes poorly, so headings can avoid them */ heading?: string; blurb: string; treatment?: string }> = [
-  { id: "hair", label: "Hair Artistry", blurb: "Precision cuts mapped to your face shape and natural growth, finished with a glossy blow-dry.", treatment: "w-cut" },
+  { id: "hair", label: "Hair Artistry", blurb: "From a fringe refresh to a full restyle, with blow-dries, hair spas and smoothing.", treatment: "w-cut" },
   { id: "colour", label: "Hair Colour & Styling", blurb: "Balayage, highlights, ombré and all-over colour, with bond-supporting care when your hair needs it.", treatment: "w-balayage" },
   { id: "skin", label: "Skin & Beauty", blurb: "Clean-ups, botanical facials and masques, chosen for the way your skin feels today.", treatment: "w-facial" },
-  { id: "bridal", label: "Bridal & Occasion", blurb: "HD makeup that still looks like skin, and updos that hold from the vows to the last dance.", treatment: "w-bridal" },
+  { id: "bridal", label: "Bridal & Occasion", blurb: "HD and airbrush makeup, upstyles and saree draping for weddings and celebrations.", treatment: "w-bridal" },
   { id: "nails", label: "Nails", blurb: "Gel colour, extensions and hand-painted art, from soft neutrals to bright chrome.", treatment: "w-nails" },
   { id: "men", label: "Men's Grooming", heading: "Grooming for Men", blurb: "Precise cuts, clean lines and restorative treatments, shaped around how you like to look and feel.", treatment: "m-cut" },
   { id: "interiors", label: "Salon Interiors", blurb: "Arched mirrors, warm light and room to breathe, in the heart of Bodakdev." },
@@ -112,4 +112,6 @@ export const LOOKS: Look[] = [
   { id: "marble-counter", title: "The Marble Counter", src: "/images/artist-ananya.jpg", alt: "Ananya Desai at the marble counter in the studio", width: 1080, height: 1440, categories: ["interiors"], tile: "lg:col-start-1 lg:col-span-4 lg:row-start-20 lg:row-span-6" },
   { id: "blush-gel", title: "Blush Gel Finish", src: "/images/proto-nails.jpg", alt: "Two hands with a blush gel manicure on ivory satin and wine velvet", width: 864, height: 1152, categories: ["nails"], tile: "lg:col-start-5 lg:col-span-3 lg:row-start-20 lg:row-span-6" },
   { id: "jhumka-bridal", title: "Blush & Gold Occasion", src: "/images/photo-bridal.jpg", alt: "Occasion makeup with a low bun, maang tikka and gold jhumkas", width: 1080, height: 1434, categories: ["bridal"], tile: "lg:col-start-8 lg:col-span-5 lg:row-start-20 lg:row-span-6", position: "50% 20%" },
+  { id: "balayage-lengths", title: "Balayage on Long Layers", src: "/images/look-balayage.jpg", alt: "Model seen from behind with long, wavy hair and warm balayage lengths", width: 1024, height: 1024, categories: ["colour"], tile: "lg:col-start-1 lg:col-span-7 lg:row-start-26 lg:row-span-6", position: "50% 40%" },
+  { id: "groom-portrait", title: "The Groom", src: "/images/look-groom.jpg", alt: "Groom in a wine sherwani with a cream shawl, short beard and styled hair", width: 768, height: 1024, categories: ["men", "bridal"], tile: "lg:col-start-8 lg:col-span-5 lg:row-start-26 lg:row-span-6", position: "50% 20%" },
 ];

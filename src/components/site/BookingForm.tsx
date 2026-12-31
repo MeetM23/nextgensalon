@@ -6,7 +6,7 @@ import { useId, useState, useSyncExternalStore, type FormEvent, type ReactNode }
 import { BrandWhatsapp, Check, HAIRLINE, X } from "@/components/icons";
 import { ARTISTS, CLOSES_AT, OPENS_AT, type ArtistId } from "./data";
 import { FieldError, ReadyPanel, focusFirstError, openWhatsApp, validateName, validatePhone } from "./enquiry";
-import { TREATMENTS, type Gender } from "./treatments";
+import { MENU_GROUPS, TREATMENTS, type Gender } from "./treatments";
 import { BODY, BTN_WINE, FIELD, FIELD_LABEL, LABEL } from "./ui";
 
 /* ---------- Dates and times (Ahmedabad) ---------- */
@@ -129,8 +129,9 @@ export function BookingForm({ initialArtist = "any", initialTreatment }: { initi
   }
 
   const ofGender = TREATMENTS.filter((t) => t.gender === gender);
-  const categories = [...new Set(ofGender.map((t) => t.category))];
-  const shown = categories.includes(category) ? category : categories[0];
+  const groups = MENU_GROUPS[gender];
+  const group = groups.find((g) => g.categories.includes(category)) ?? groups[0];
+  const shown = group.categories.includes(category) ? category : group.categories[0];
   const menu = ofGender.filter((t) => t.category === shown);
   const described = (key: keyof typeof errors) => (errors[key] ? `${id}-${key}-e` : undefined);
   const summary = [
@@ -155,21 +156,36 @@ export function BookingForm({ initialArtist = "any", initialTreatment }: { initi
 
           <div key={gender} className="fade-swap mt-8 flex flex-col gap-6">
             <div role="group" aria-label="Treatment category" className="flex flex-wrap gap-2">
-              {categories.map((c) => {
-                const picked = treatments.filter((t) => t.category === c).length;
+              {groups.map((g) => {
+                const picked = treatments.filter((t) => g.categories.includes(t.category)).length;
                 return (
+                  <button
+                    key={g.label}
+                    type="button"
+                    aria-pressed={g === group}
+                    onClick={() => setCategory(g.categories[0])}
+                    className={`px-4 py-2.5 border font-brand-body text-[14px] transition-colors duration-300 cursor-pointer focus-visible:outline focus-visible:outline-1 focus-visible:outline-offset-4 focus-visible:outline-brand-mulberry-wine ${g === group ? "bg-brand-mulberry-wine border-brand-mulberry-wine text-brand-champagne-blush" : "border-brand-mulberry-wine/25 text-brand-mulberry-wine hover:border-brand-mulberry-wine"}`}
+                  >
+                    {g.label}{picked > 0 && ` (${picked})`}
+                  </button>
+                );
+              })}
+            </div>
+            {group.categories.length > 1 && (
+              <div role="group" aria-label={`${group.label} categories`} className="flex flex-wrap gap-x-6 gap-y-1">
+                {group.categories.map((c) => (
                   <button
                     key={c}
                     type="button"
                     aria-pressed={c === shown}
                     onClick={() => setCategory(c)}
-                    className={`px-4 py-2.5 border font-brand-body text-[14px] transition-colors duration-300 cursor-pointer focus-visible:outline focus-visible:outline-1 focus-visible:outline-offset-4 focus-visible:outline-brand-mulberry-wine ${c === shown ? "bg-brand-mulberry-wine border-brand-mulberry-wine text-brand-champagne-blush" : "border-brand-mulberry-wine/25 text-brand-mulberry-wine hover:border-brand-mulberry-wine"}`}
+                    className={`py-2.5 border-b font-brand-body text-[15px] transition-colors duration-300 cursor-pointer ${c === shown ? "border-brand-mulberry-wine text-brand-mulberry-wine" : "border-transparent text-brand-on-surface-variant hover:text-brand-mulberry-wine"}`}
                   >
-                    {c}{picked > 0 && ` (${picked})`}
+                    {c}
                   </button>
-                );
-              })}
-            </div>
+                ))}
+              </div>
+            )}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               {menu.map((t, i) => {
                 const on = chosen.includes(t.id);

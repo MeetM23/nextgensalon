@@ -18,7 +18,7 @@ const EXPECT = [
   { title: "Before you come", copy: "Message or call to ask for a time. We confirm every appointment personally." },
   { title: "When you arrive", copy: "You sit down with your artist for a complimentary consultation, so the plan is clear before anything begins." },
   { title: "During your visit", copy: "One artist stays with you throughout. Ask us how long to allow when you book; colour and bridal take the longest." },
-  { title: "Coming for a wedding", copy: "Bridal bookings include a private trial, so your look is settled well before the day." },
+  { title: "Coming for a wedding", copy: "Tell us your dates and events early. We offer makeup, upstyles and draping in the studio, outdoor and outstation." },
 ];
 
 export default function VisitPage() {

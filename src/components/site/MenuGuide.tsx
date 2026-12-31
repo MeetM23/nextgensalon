@@ -27,41 +27,34 @@ export default function MenuGuide() {
 
         <div className="lg:col-span-6 lg:col-start-7 flex flex-col gap-7">
           <Eyebrow>Membership</Eyebrow>
-          <Heading lines="20% off, all year" className={H2} />
+          <Heading lines="Make it a regular ritual" className={H2} />
           <p className={`reveal ${BODY}`}>
-            Make your favourite services a regular ritual. NextGen Signature and NextGen Classic are yearly memberships,
-            and members receive 20% off the regular service price.
+            Three ways to plan ahead for the services you come back for. Ask us which one suits you.
           </p>
-          <div className={`reveal pt-7 border-t ${HAIR} flex flex-col gap-3`}>
-            <h3 className={H3}>Series packages</h3>
-            <p className={BODY}>Come back for the treatments you love, and we add visits to your series.</p>
-            <ul className="mt-2 grid grid-cols-2 gap-x-8">
-              {SERIES.map((s) => (
-                <li key={s.pay} className={`py-4 border-t ${HAIR} flex flex-col gap-1`}>
-                  <span className="font-brand-headline text-[20px] leading-tight text-brand-mulberry-wine">Pay for {s.pay}, get {s.pay + s.add}</span>
-                  <span className="font-brand-body text-[14px] text-brand-on-surface-variant">We add {s.add} visits</span>
-                </li>
-              ))}
-            </ul>
-          </div>
-          <div className={`reveal pt-7 border-t ${HAIR} flex flex-col gap-3`}>
-            <h3 className={H3}>Prepaid salon credit</h3>
-            <p className={BODY}>
-              Pay ahead and receive more in services than you put in, with 4 to 24 months to use it.
-            </p>
-          </div>
+          <dl className={`reveal border-b ${HAIR}`}>
+            {[
+              { title: "Yearly membership", copy: "Two memberships, NextGen Signature and NextGen Classic, each with member benefits across our services for a year." },
+              { title: "Series packages", copy: `One treatment, planned as a series of ${SERIES.slice(0, -1).join(", ")} or ${SERIES.at(-1)} visits.` },
+              { title: "Prepaid salon credit", copy: "Credit to spend across our services, valid for 4, 6, 12 or 24 months." },
+            ].map((m) => (
+              <div key={m.title} className={`py-5 border-t ${HAIR} flex flex-col gap-1.5`}>
+                <dt className={H3}>{m.title}</dt>
+                <dd className={BODY}>{m.copy}</dd>
+              </div>
+            ))}
+          </dl>
           <a
-            href={whatsapp("Hello NextGen Salon, I'd like to know more about your memberships and packages.")}
+            href={whatsapp("Hello, I would like to enquire about memberships and packages at NextGen Salon.")}
             target="_blank"
             rel="noopener noreferrer"
             className={`reveal ${BTN_WINE} self-start px-8 py-4`}
           >
             <BrandWhatsapp className="w-4 h-4" strokeWidth={1.3} aria-hidden="true" />
-            Ask about membership
+            Enquire now
           </a>
           <p className="reveal font-brand-body text-[14px] leading-[1.6] text-brand-on-surface-variant">
-            GST is extra on packages. One offer or benefit per visit, unless management specifies otherwise. Services
-            depend on staff, product and appointment availability.
+            One offer or benefit per visit, unless management specifies otherwise. Services depend on staff, product and
+            appointment availability.
           </p>
         </div>
       </div>

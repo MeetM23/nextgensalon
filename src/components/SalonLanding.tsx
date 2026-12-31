@@ -6,7 +6,8 @@ import { useEffect, useState, type Ref } from "react";
 import { ArrowLeft as PArrowLeft, ArrowRight as PArrowRight, HAIRLINE, X, useIconPress, type IconHandle } from "@/components/icons";
 import HomeHero from "@/components/HomeHero";
 import ScrollHero from "@/components/ScrollHero";
-import TreatmentMenu, { WhatsAppIcon, enquiryMessage, whatsappLink } from "@/components/TreatmentMenu";
+import TreatmentMenu, { WhatsAppIcon, enquiryMessage, enquiryName, whatsappLink } from "@/components/TreatmentMenu";
+import { openWhatsApp } from "@/components/site/enquiry";
 import FloatingWhatsApp from "@/components/site/FloatingWhatsApp";
 import MenuGuide from "@/components/site/MenuGuide";
 import SiteFooter from "@/components/site/SiteFooter";
@@ -44,7 +45,6 @@ const STATS = [
   { label: "Guest rating", value: "4.5★" },
   { label: "For Women & Men", value: "Unisex" },
   { label: "Under One Roof", value: "4 Crafts" },
-  { label: "Risk-free Promise", value: "24 h" },
 ];
 
 /* The NextGen Difference — one short line each, so the section scans at a glance */
@@ -60,7 +60,7 @@ const ARTISTS = [
     name: "Ananya Desai",
     role: "Creative Director",
     specialty: "Precision cuts & dimensional colour",
-    note: "Precision cuts, balayage and colour correction.",
+    note: "Precision cuts, balayage and hair colour.",
     image: "/images/artist-ananya.jpg",
     position: "object-top",
     service: "Haircuts & Styling" as ServiceOption,
@@ -78,7 +78,7 @@ const ARTISTS = [
     name: "Meera Kapoor",
     role: "Bridal & Beauty Artist",
     specialty: "HD makeup & skin prep",
-    note: "Bridal trials, skin-true HD makeup and sculptural updos.",
+    note: "Bridal and occasion makeup, upstyles and draping.",
     image: "/images/artist-meera.jpg",
     position: "object-center",
     service: "Bridal & Occasion Makeup" as ServiceOption,
@@ -167,12 +167,12 @@ export default function SalonLanding({ page = "home" }: { page?: "home" | "servi
   const [activeArtist, setActiveArtist] = useState(0);
 
   const [bookingOpen, setBookingOpen] = useState(false);
-  const [bookingSubmitted, setBookingSubmitted] = useState(false);
+  const [bookingSubmitted, setBookingSubmitted] = useState(""); // the message, once written
   const [selectedService, setSelectedService] = useState<ServiceOption>("Haircuts & Styling");
   const [selectedArtist, setSelectedArtist] = useState("Any available artist");
   const [bookingName, setBookingName] = useState("");
 
-  const [inquirySent, setInquirySent] = useState(false);
+  const [inquirySent, setInquirySent] = useState(""); // the message, once written
   const [inquiryName, setInquiryName] = useState("");
 
   /* "Add to visit" itinerary built from the treatment menu */
@@ -206,7 +206,7 @@ export default function SalonLanding({ page = "home" }: { page?: "home" | "servi
   const openBooking = (service: ServiceOption = "Haircuts & Styling", artist = "Any available artist") => {
     setSelectedService(service);
     setSelectedArtist(artist);
-    setBookingSubmitted(false);
+    setBookingSubmitted("");
     setBookingOpen(true);
   };
 
@@ -256,9 +256,9 @@ export default function SalonLanding({ page = "home" }: { page?: "home" | "servi
               </ol>
             </div>
 
-            <dl className="reveal mt-20 md:mt-28 grid grid-cols-2 lg:grid-cols-4 gap-y-12">
+            <dl className="reveal mt-20 md:mt-28 grid grid-cols-2 sm:grid-cols-3 gap-y-10">
               {STATS.map((st, i) => (
-                <div key={st.label} className={`flex flex-col gap-3 lg:pl-8 ${i % 2 ? "pl-6 border-l" : ""} ${i > 0 ? "lg:border-l" : "lg:pl-0"} ${HAIR}`}>
+                <div key={st.label} className={`flex flex-col gap-3 ${["", "pl-6 sm:pl-8 border-l", "max-sm:col-span-2 sm:pl-8 sm:border-l"][i]} ${HAIR}`}>
                   <dt className={`order-2 ${LABEL} text-brand-on-surface-variant`}>{st.label}</dt>
                   <dd className="order-1 font-brand-display text-[clamp(38px,4.6vw,64px)] leading-none text-brand-mulberry-wine">{st.value}</dd>
                 </div>
@@ -578,7 +578,7 @@ export default function SalonLanding({ page = "home" }: { page?: "home" | "servi
               <Heading lines="Talk to us." className={H2} />
               <p className={`reveal ${BODY} max-w-[400px]`}>
                 Bridal packages, treatments, availability, anything at all. Leave a note and
-                we&rsquo;ll be in touch within the day.
+                it opens in WhatsApp, ready to send.
               </p>
               <div className="reveal flex flex-col gap-3 pt-2">
                 <span className={`${LABEL} text-brand-on-surface-variant`}>Or call us</span>
@@ -593,7 +593,17 @@ export default function SalonLanding({ page = "home" }: { page?: "home" | "servi
                 <form
                   onSubmit={(e) => {
                     e.preventDefault();
-                    setInquirySent(true);
+                    const f = new FormData(e.currentTarget);
+                    const message = [
+                      f.get("service")
+                        ? `Hello, I would like to enquire about ${f.get("service")} at NextGen Salon.`
+                        : "Hello, I have an enquiry for NextGen Salon.",
+                      `Name: ${inquiryName.trim()}`,
+                      `Phone: ${f.get("phone")}`,
+                      f.get("message") && `Message: ${f.get("message")}`,
+                    ].filter(Boolean).join("\n");
+                    setInquirySent(message);
+                    openWhatsApp(message);
                   }}
                   className="reveal grid grid-cols-1 sm:grid-cols-2 gap-x-10 gap-y-8"
                 >
@@ -603,11 +613,11 @@ export default function SalonLanding({ page = "home" }: { page?: "home" | "servi
                   </div>
                   <div>
                     <label htmlFor="inq-phone" className={FIELD_LABEL}>Phone</label>
-                    <input id="inq-phone" type="tel" inputMode="tel" autoComplete="tel" required placeholder="+91" className={FIELD} />
+                    <input id="inq-phone" name="phone" type="tel" inputMode="tel" autoComplete="tel" required placeholder="+91" className={FIELD} />
                   </div>
                   <div className="sm:col-span-2">
                     <label htmlFor="inq-service" className={FIELD_LABEL}>Interested in</label>
-                    <select id="inq-service" className={`${FIELD} field-select cursor-pointer`} defaultValue="">
+                    <select id="inq-service" name="service" className={`${FIELD} field-select cursor-pointer`} defaultValue="">
                       <option value="" disabled>
                         Choose a service
                       </option>
@@ -618,7 +628,7 @@ export default function SalonLanding({ page = "home" }: { page?: "home" | "servi
                   </div>
                   <div className="sm:col-span-2">
                     <label htmlFor="inq-msg" className={FIELD_LABEL}>Message</label>
-                    <textarea id="inq-msg" rows={3} placeholder="Tell us a little about what you have in mind" className={`${FIELD} resize-none`} />
+                    <textarea id="inq-msg" name="message" rows={3} placeholder="Tell us a little about what you have in mind" className={`${FIELD} resize-none`} />
                   </div>
                   <div className="sm:col-span-2 pt-2">
                     <button type="submit" className={`${BTN_WINE} px-10 py-[18px]`}>
@@ -631,7 +641,13 @@ export default function SalonLanding({ page = "home" }: { page?: "home" | "servi
                 <div className="fade-swap flex flex-col items-start gap-6 py-10">
                   <Image src="/images/monogram-wine.png" alt="" width={504} height={518} className="w-12 h-auto" />
                   <p className={`${DISPLAY} text-[32px] text-brand-mulberry-wine`}>Thank you, {inquiryName}.</p>
-                  <p className={BODY}>We will be in touch shortly.</p>
+                  <p className={BODY}>
+                    WhatsApp should now be open with your enquiry written out. Press send there to reach us.
+                  </p>
+                  <a href={whatsappLink(inquirySent)} target="_blank" rel="noopener noreferrer" className={`${BTN_WINE} px-8 py-4`}>
+                    <WhatsAppIcon />
+                    Open WhatsApp
+                  </a>
                 </div>
               )}
             </div>
@@ -658,7 +674,7 @@ export default function SalonLanding({ page = "home" }: { page?: "home" | "servi
               </div>
               <div className="flex items-center gap-5 sm:gap-8 shrink-0">
                 <a
-                  href={whatsappLink(enquiryMessage(visit.map((t) => t.name)))}
+                  href={whatsappLink(enquiryMessage(visit.map((t) => enquiryName(t))))}
                   target="_blank"
                   rel="noopener noreferrer"
                   className={`hidden md:inline-flex items-center gap-2 ${LABEL} text-brand-champagne-blush`}
@@ -707,7 +723,17 @@ export default function SalonLanding({ page = "home" }: { page?: "home" | "servi
                   <form
                     onSubmit={(e) => {
                       e.preventDefault();
-                      setBookingSubmitted(true);
+                      const f = new FormData(e.currentTarget);
+                      const message = [
+                        "Hello, I would like to request an appointment at NextGen Salon.",
+                        ...(visit.length > 0 ? ["Services:", ...visit.map((t) => `• ${enquiryName(t)}`)] : [`Service: ${selectedService}`]),
+                        `Artist: ${selectedArtist}`,
+                        `Preferred date: ${f.get("date")}`,
+                        `Name: ${bookingName.trim()}`,
+                        `Phone: ${f.get("phone")}`,
+                      ].join("\n");
+                      setBookingSubmitted(message);
+                      openWhatsApp(message);
                     }}
                     className="mt-12 flex flex-col gap-9"
                   >
@@ -754,11 +780,11 @@ export default function SalonLanding({ page = "home" }: { page?: "home" | "servi
                     <div className="grid grid-cols-2 gap-8">
                       <div>
                         <label htmlFor="bk-date" className={FIELD_LABEL}>Date</label>
-                        <input id="bk-date" type="date" required className={FIELD} />
+                        <input id="bk-date" name="date" type="date" required className={FIELD} />
                       </div>
                       <div>
                         <label htmlFor="bk-phone" className={FIELD_LABEL}>Phone</label>
-                        <input id="bk-phone" type="tel" inputMode="tel" autoComplete="tel" required placeholder="+91" className={FIELD} />
+                        <input id="bk-phone" name="phone" type="tel" inputMode="tel" autoComplete="tel" required placeholder="+91" className={FIELD} />
                       </div>
                     </div>
                     <div>
@@ -772,14 +798,19 @@ export default function SalonLanding({ page = "home" }: { page?: "home" | "servi
                 </>
               ) : (
                 <div className="fade-swap flex flex-col gap-6 pt-6">
-                  <Eyebrow>Request received</Eyebrow>
+                  <Eyebrow>Ready to send</Eyebrow>
                   <h3 id="booking-title" className={`${DISPLAY} text-[36px] text-brand-mulberry-wine`}>
                     Thank you, {bookingName}.
                   </h3>
                   <p className={BODY}>
-                    Your {visit.length > 0 ? `${visit.length}-treatment visit` : selectedService.toLowerCase()} request with {selectedArtist.toLowerCase() === "any available artist" ? "our team" : selectedArtist} is with our concierge, who will call to confirm shortly.
+                    WhatsApp should now be open with your request written out. Press send there to reach us. Nothing is booked
+                    until we reply to agree a time.
                   </p>
-                  <button type="button" onClick={() => setBookingOpen(false)} className={`${BTN_WINE} self-start mt-4 px-10 py-4`}>
+                  <a href={whatsappLink(bookingSubmitted)} target="_blank" rel="noopener noreferrer" className={`${BTN_WINE} self-start mt-4 px-8 py-4`}>
+                    <WhatsAppIcon />
+                    Open WhatsApp
+                  </a>
+                  <button type="button" onClick={() => setBookingOpen(false)} className={`${BTN_GHOST} self-start px-10 py-4`}>
                     Close
                   </button>
                 </div>

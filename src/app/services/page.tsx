@@ -2,9 +2,9 @@ import type { Metadata } from "next";
 import SalonLanding from "@/components/SalonLanding";
 
 export const metadata: Metadata = {
-  title: "Services — Hair, Skin, Bridal & Grooming | NextGen Salon, Bodakdev",
+  title: "Services — Hair, Skin, Nails, Waxing & Makeup | NextGen Salon, Bodakdev",
   description:
-    "Hair artistry, skin and nails, bridal and occasion looks, and grooming for men at NextGen Salon, Bodakdev, Ahmedabad.",
+    "The full NextGen Salon menu for women and men: haircuts, colour, hair spas, smoothing, facials, waxing, hands and feet, nails, body rituals and makeup in Bodakdev, Ahmedabad.",
 };
 
 export default function ServicesPage() {
